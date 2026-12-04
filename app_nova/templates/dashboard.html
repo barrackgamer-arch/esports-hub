@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Dashboard</h1>
+    <p>Welcome, {{ user.username }}</p>
+    <p>Email: {{ user.email }}</p>
+    <button type="button" id="logout-btn">Logout</button>
+    <p id="message" class="error"></p>
+
+    <script>
+        const logoutBtn = document.getElementById('logout-btn');
+        const messageEl = document.getElementById('message');
+
+        logoutBtn.addEventListener('click', async () => {
+            messageEl.textContent = '';
+
+            try {
+                // Send logout request with session credentials so Django ends the user session.
+                const response = await fetch('/api/logout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    window.location.href = data.redirect_url || '/login/';
+                } else {
+                    messageEl.textContent = data.error || 'Logout failed.';
+                }
+            } catch (err) {
+                messageEl.textContent = 'Network error occurred while logging out.';
+            }
+        });
+    </script>
+</body>
+
+</html>

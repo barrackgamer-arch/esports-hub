@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Login</h1>
+
+    <form id="login-form">
+        <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit">Log In</button>
+    </form>
+
+    <p id="message" class="error"></p>
+    <p><a href="/register/">Need an account?</a></p>
+
+    <script>
+        const form = document.getElementById('login-form');
+        const messageEl = document.getElementById('message');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            messageEl.textContent = '';
+
+            const payload = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                // Authenticate credentials and include cookies so Django stores the session cookie.
+                const response = await fetch('/api/login/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else if (response.ok) {
+                    window.location.href = '/dashboard/';
+                } else {
+                    messageEl.textContent = data.error || 'Login failed.';
+                }
+            } catch (err) {
+                messageEl.textContent = 'Network error occurred while logging in.';
+            }
+        });
+    </script>
+</body>
+
+</html>
