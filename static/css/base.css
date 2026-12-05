@@ -286,6 +286,34 @@ textarea {
     display: flex;
     align-items: center;
     gap: 0.65rem;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+/* On phones the header keeps the theme toggle, logout and menu button.
+   Sign in / Register and the info panel stay reachable in the menu. */
+@media (max-width: 767px) {
+    .navbar-inner {
+        gap: 0.75rem;
+    }
+
+    .nav-actions {
+        gap: 0.5rem;
+    }
+
+    .nav-actions > a.btn,
+    .nav-actions #open-drawer-btn,
+    #theme-label {
+        display: none;
+    }
+
+    .nav-actions #theme-toggle {
+        padding: 0.65rem 0.8rem;
+    }
+
+    .nav-actions .btn-md {
+        padding: 0.65rem 1rem;
+    }
 }
 
 .mobile-nav {
@@ -1053,4 +1081,34 @@ textarea {
 
 .section-head h2 {
     font-size: clamp(1.95rem, 3vw, 2.45rem);
+}
+
+/* Anchor targets clear the sticky header */
+section[id],
+[id="recap-games"],
+[id="recap-hub"],
+[id="recap-steps"] {
+    scroll-margin-top: 5.75rem;
+}
+
+/* Player summary (avatar, bio, joined date) */
+.profile-joined {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.profile-joined svg {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.profile-bio {
+    overflow-wrap: anywhere;
 }
