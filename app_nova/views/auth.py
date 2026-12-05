@@ -118,7 +118,7 @@ def register_view(request):
     except Exception:
         return JsonResponse({'status': False, 'error': 'Registration failed, please try again.'}, status=500)
 
-    return JsonResponse({'status': True, 'message': 'User registered successfully'}, status=201)
+    return JsonResponse({'status': True, 'message': 'User registered successfully', 'redirect_url': '/u/dashboard'}, status=201)
 
 
 # ---------------------------------------------------------------------------
@@ -138,7 +138,9 @@ def login_view(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
-    next_page = request.GET.get("next").lower()
+    next_page = request.GET.get("next")
+    if (next_page is not None and next_page != ''):
+        next_page = next_page
 
     email_addr = (data.get('email') or '').strip().lower()
     password = data.get('password') or ''
@@ -170,7 +172,7 @@ def login_view(request):
         allowed_hosts={request.get_host()},
         require_https=request.is_secure(),
     ):
-        redirect_url = next_page
+        redirect_url = next_page.lower()
     else:
         redirect_url = '/u/dashboard/'
 

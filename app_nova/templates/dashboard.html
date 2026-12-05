@@ -1,49 +1,1178 @@
+<!--
+Disclaimer::::
+
+Made with Gemini Flash Pro
+
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Esports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <script>
+        (function () {
+            var stored = localStorage.getItem("theme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
     <style>
-        .error {
-            color: red;
+        .dash-shell {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.75rem;
+            padding-top: 2.25rem;
+            padding-bottom: 4rem;
+            align-items: start;
+        }
+
+        @media (min-width: 960px) {
+            .dash-shell {
+                grid-template-columns: 17.5rem 1fr;
+                gap: 2rem;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            padding: 1.35rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+        }
+
+        @media (min-width: 960px) {
+            .sidebar {
+                position: sticky;
+                top: 5.5rem;
+            }
+        }
+
+        .profile-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .avatar-slot {
+            width: 3.35rem;
+            height: 3.35rem;
+            border-radius: 9999px;
+            border: 1.5px solid var(--primary);
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-meta {
+            min-width: 0;
+        }
+
+        .profile-username {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-email {
+            font-size: 0.82rem;
+            color: var(--muted-foreground);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-bio {
+            font-size: 0.88rem;
+            color: var(--muted-foreground);
+            line-height: 1.45;
+            overflow-wrap: break-word;
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .side-link {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.72rem 0.9rem;
+            border-radius: 0.85rem;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted-foreground);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .side-link:hover {
+            background-color: var(--secondary);
+            color: var(--foreground);
+            transform: translateX(2px);
+        }
+
+        .side-link.is-active {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+            border-color: var(--border);
+        }
+
+        .side-footer {
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        /* Main Content */
+        .dash-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            min-width: 0;
+        }
+
+        .dash-banner {
+            padding: 1.75rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        @media (min-width: 640px) {
+            .dash-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 2rem;
+            }
+        }
+
+        .dash-banner h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-top: 0.45rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .recap-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .recap-head {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .recap-head h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .recap-games-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .recap-games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .recap-game-card {
+            position: relative;
+            min-height: 15.5rem;
+            width: 100%;
+            padding: 0.5rem;
+            text-align: left;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: calc(var(--radius) + 0.3rem);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+        }
+
+        .recap-game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .recap-img {
+            position: absolute;
+            inset: 0.5rem;
+            width: calc(100% - 1rem);
+            height: calc(100% - 1rem);
+            object-fit: cover;
+            border-radius: calc(var(--radius) - 0.1rem);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .recap-game-card:hover .recap-img {
+            transform: scale(1.05);
+        }
+
+        .recap-scrim {
+            position: absolute;
+            inset: 0.5rem;
+            border-radius: calc(var(--radius) - 0.1rem);
+            background: linear-gradient(180deg, rgba(17, 16, 20, 0.18) 0%, rgba(17, 16, 20, 0.88) 100%);
+            z-index: 1;
+        }
+
+        .recap-card-body {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #f4f1ea;
+        }
+
+        .recap-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .recap-card-top .chip {
+            color: #f4f1ea;
+            background-color: rgba(24, 21, 18, 0.58);
+            border-color: rgba(244, 241, 234, 0.24);
+        }
+
+        .soon-pill {
+            padding: 0.32rem 0.78rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .recap-card-bottom h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+
+        .recap-card-bottom p {
+            font-size: 0.88rem;
+            color: rgba(244, 241, 234, 0.84);
+        }
+
+        .recap-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.15rem;
+        }
+
+        @media (min-width: 640px) {
+            .recap-actions-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .recap-tile {
+            padding: 1.4rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+        }
+
+        .recap-tile:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .recap-tile h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .recap-tile p {
+            font-size: 0.88rem;
+            color: var(--muted-foreground);
+        }
+
+        .coming-soon-box {
+            padding: 1rem 1.15rem;
+            border-radius: 1rem;
+            background-color: var(--accent);
+            border: 1px solid var(--border);
+            color: var(--accent-foreground);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        #message {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--destructive);
+            min-height: 1.2rem;
+            overflow-wrap: anywhere;
+        }
+
+        /* Toast Notification (Auto-sized up to viewport, dedicated .toast-msg element) */
+        .toast-region {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.65rem;
+            width: fit-content;
+            max-width: calc(100vw - 2rem);
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: max-content;
+            max-width: calc(100vw - 2rem);
+            box-sizing: border-box;
+            padding: 0.9rem 1.05rem;
+            border-radius: 1rem;
+            background-color: var(--card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(16px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .toast-item.is-shown {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-item.toast-success {
+            border-color: var(--accent-foreground);
+        }
+
+        .toast-item.toast-error {
+            border-color: var(--destructive);
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+
+        .toast-success .toast-icon {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--destructive);
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+            max-width: calc(100vw - 7.5rem);
+        }
+
+        .toast-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--foreground);
+            overflow-wrap: break-word;
+        }
+
+        .toast-msg {
+            font-size: 0.86rem;
+            line-height: 1.35;
+            color: var(--muted-foreground);
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0.15rem 0.25rem;
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        .toast-close:hover {
+            color: var(--foreground);
         }
     </style>
 </head>
 
 <body>
-    <h1>Dashboard</h1>
-    <p>Welcome, {{ user.username }}</p>
-    <p>Email: {{ user.email }}</p>
-    <button type="button" id="logout-btn">Logout</button>
-    <p id="message" class="error"></p>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="arena-grid" aria-hidden="true"></div>
+
+    <header class="navbar glass">
+        <div class="container navbar-inner">
+            <a href="/" class="brand" aria-label="Esports Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 12h4m-2-2v4m7-1h.01M18 11h.01" />
+                        <rect x="2" y="6" width="20" height="12" rx="6" />
+                    </svg>
+                </span>
+                <span class="brand-name">Esports</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#recap-games">Games</a>
+                <a href="#recap-hub">Hub</a>
+                <a href="#recap-steps">Steps</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" id="theme-toggle" class="btn btn-glass btn-pill btn-md" aria-label="Toggle theme">
+                    <svg id="theme-icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg id="theme-icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span id="theme-label">Dark</span>
+                </button>
+
+                <button type="button" id="open-drawer-btn" class="btn btn-outline btn-pill btn-md">
+                    <span>Status</span>
+                </button>
+
+                <button type="button" id="logout-btn" class="btn btn-primary btn-pill btn-md">
+                    <span>Logout</span>
+                </button>
+
+                <button type="button" id="menu-toggle" class="btn btn-glass btn-pill btn-md mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav" class="mobile-nav glass" hidden>
+            <div class="container mobile-nav-inner">
+                <a href="#recap-games">Games</a>
+                <a href="#recap-hub">Hub</a>
+                <a href="#recap-steps">Steps</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container dash-shell">
+        <aside class="glass-card sidebar" aria-label="Player Sidebar">
+            <div class="profile-box">
+                <div class="profile-top">
+                    <div class="avatar-slot" id="profile-avatar">
+                        {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ user.username }} avatar">
+                        {% else %}
+                        <span id="avatar-initials">{{ user.username|slice:":2"|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="profile-meta">
+                        <div class="profile-username">{{ user.username }}</div>
+                        <div class="profile-email">{{ user.email }}</div>
+                    </div>
+                </div>
+                <p class="profile-bio">
+                    {% if profile.bio %}
+                    {{ profile.bio }}
+                    {% else %}
+                    No bio added yet.
+                    {% endif %}
+                </p>
+            </div>
+
+            <nav class="side-nav" aria-label="Sidebar Sections">
+                <button type="button" class="side-link is-active" data-soon-key="players">
+                    <span>Find Teammates</span>
+                    <span class="chip glass">Soon</span>
+                </button>
+                <button type="button" class="side-link" data-soon-key="requests">
+                    <span>Play Requests</span>
+                    <span class="chip glass">Soon</span>
+                </button>
+                <button type="button" class="side-link" data-soon-key="scrims">
+                    <span>Small Scrims</span>
+                    <span class="chip glass">Soon</span>
+                </button>
+                <button type="button" class="side-link" data-soon-key="profile">
+                    <span>Edit Profile</span>
+                    <span class="chip glass">Soon</span>
+                </button>
+            </nav>
+
+            <div class="side-footer">
+                <button type="button" id="sidebar-panel-btn" class="btn btn-glass btn-pill btn-md btn-full">
+                    <span>Open Info Panel</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="dash-main">
+            <section class="glass-card dash-banner">
+                <div>
+                    <span class="chip glass">Player Hub</span>
+                    <h1>Dashboard</h1>
+                    <p>Welcome, <strong>{{ user.username }}</strong> · Email: <span>{{ user.email }}</span></p>
+                    <p id="message"></p>
+                </div>
+                <div>
+                    <button type="button" data-soon-key="hub" class="btn btn-primary btn-pill btn-lg">
+                        <span>New Play Request</span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="recap-games" class="recap-section">
+                <div class="recap-head">
+                    <span class="section-kicker">Games</span>
+                    <h2>Game spaces recap</h2>
+                    <p class="muted">Tap any game card to open the panel—interactive game lobbies are coming soon.</p>
+                </div>
+
+                <div class="recap-games-grid">
+                    <button type="button" class="recap-game-card" data-soon-key="pes">
+                        <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTz5m7DKU_63iSkeL5_sABlV9zsAf0rMgvPNxvrYhM0R4n1iEjwun9vJuAzrRPgEwD-Yg5CG8s109CiR7c"
+                            alt="Stadium pitch under floodlights" class="recap-img">
+                        <div class="recap-scrim"></div>
+                        <div class="recap-card-body">
+                            <div class="recap-card-top">
+                                <span class="chip glass">PES / eFootball</span>
+                                <span class="soon-pill">Coming Soon</span>
+                            </div>
+                            <div class="recap-card-bottom">
+                                <h3>PES / eFootball</h3>
+                                <p>1v1 matches, co-op sessions, and friendly mini-cups.</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button type="button" class="recap-game-card" data-soon-key="cod">
+                        <img src="https://cdn.oneesports.gg/wp-content/uploads/2023/11/X8-VR-site-1024x576.jpg"
+                            alt="Tactical shooter combat arena" class="recap-img">
+                        <div class="recap-scrim"></div>
+                        <div class="recap-card-body">
+                            <div class="recap-card-top">
+                                <span class="chip glass">Call of Duty</span>
+                                <span class="soon-pill">Coming Soon</span>
+                            </div>
+                            <div class="recap-card-bottom">
+                                <h3>Call of Duty</h3>
+                                <p>Ranked squads, objective modes, and custom lobby scrims.</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button type="button" class="recap-game-card" data-soon-key="pubg">
+                        <img src="https://i.redd.it/l3kchpabp65h1.jpg" alt="Sunset island terrain for squad drops"
+                            class="recap-img">
+                        <div class="recap-scrim"></div>
+                        <div class="recap-card-body">
+                            <div class="recap-card-top">
+                                <span class="chip glass">PUBG</span>
+                                <span class="soon-pill">Coming Soon</span>
+                            </div>
+                            <div class="recap-card-bottom">
+                                <h3>PUBG</h3>
+                                <p>Duo partners, four-player squads, and small scrims.</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button type="button" class="recap-game-card" data-soon-key="more">
+                        <img src="https://traxion.gg/wp-content/uploads/2024/11/Rocket-League-Season-17-Neo-Tokyo-Arcade-arena-1024x576.jpg"
+                            alt="Neon stadium arena at night" class="recap-img">
+                        <div class="recap-scrim"></div>
+                        <div class="recap-card-body">
+                            <div class="recap-card-top">
+                                <span class="chip glass">More Games</span>
+                                <span class="soon-pill">Coming Soon</span>
+                            </div>
+                            <div class="recap-card-bottom">
+                                <h3>Additional Titles</h3>
+                                <p>Connect across extra games added to your player profile.</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <section id="recap-hub" class="recap-section">
+                <div class="recap-head">
+                    <span class="section-kicker">What We Are</span>
+                    <h2>Hub recap</h2>
+                    <p class="muted">Find teammates by game and host small community scrims.</p>
+                </div>
+
+                <div class="recap-actions-grid">
+                    <button type="button" class="glass-card recap-tile" data-soon-key="requests">
+                        <span class="chip glass">Coming Soon</span>
+                        <h3>Request to play</h3>
+                        <p>Browse players in your game and send a direct play request.</p>
+                    </button>
+
+                    <button type="button" class="glass-card recap-tile" data-soon-key="scrims">
+                        <span class="chip glass">Coming Soon</span>
+                        <h3>Small community scrims</h3>
+                        <p>Host compact 1v1s, squad scrims, or mini-cups with connections.</p>
+                    </button>
+
+                    <button type="button" class="glass-card recap-tile" data-soon-key="profile">
+                        <span class="chip glass">Coming Soon</span>
+                        <h3>Multi-game profile</h3>
+                        <p>Manage the games on your profile as new hub tools roll out.</p>
+                    </button>
+                </div>
+            </section>
+
+            <section id="recap-steps" class="recap-section">
+                <div class="recap-head">
+                    <span class="section-kicker">How It Works</span>
+                    <h2>Three-step flow recap</h2>
+                    <p class="muted">Create your player profile → Browse players by game → Send a request and play.</p>
+                </div>
+
+                <div class="recap-actions-grid">
+                    <button type="button" class="glass-card recap-tile" data-soon-key="step1">
+                        <span class="step-badge">01 · Coming Soon</span>
+                        <h3>Create your player profile</h3>
+                        <p>Set your bio, avatar, and active games.</p>
+                    </button>
+
+                    <button type="button" class="glass-card recap-tile" data-soon-key="step2">
+                        <span class="step-badge">02 · Coming Soon</span>
+                        <h3>Browse players by game</h3>
+                        <p>Filter players by the game you want to play.</p>
+                    </button>
+
+                    <button type="button" class="glass-card recap-tile" data-soon-key="step3">
+                        <span class="step-badge">03 · Coming Soon</span>
+                        <h3>Send a request and play</h3>
+                        <p>Connect for matches or invite players into small scrims.</p>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-left">
+                <strong>Esports</strong>
+                <span class="muted">Find teammates by game and host small scrims.</span>
+            </div>
+            <div class="footer-right">
+                <a href="/">Home</a>
+                <a href="#recap-games">Games</a>
+                <a href="#recap-hub">Hub</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Draggable Info Drawer (Bottom on mobile, Right panel on desktop) -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="info-drawer" class="info-drawer glass" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
+        hidden>
+        <div id="drawer-drag-handle" class="drawer-handle-area" title="Drag to resize or dismiss">
+            <span class="drawer-pill" aria-hidden="true"></span>
+        </div>
+
+        <div class="drawer-header">
+            <div>
+                <span id="drawer-kicker" class="drawer-kicker">Coming Soon</span>
+                <h2 id="drawer-title">Feature Status</h2>
+            </div>
+            <button type="button" id="close-drawer-btn" class="btn btn-glass btn-pill btn-md" aria-label="Close panel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="drawer-body" class="drawer-body">
+            <div class="coming-soon-box" id="drawer-soon-banner">Coming soon — this feature is currently in development.
+            </div>
+            <p id="drawer-summary" class="muted"></p>
+            <ul id="drawer-points" class="drawer-list"></ul>
+            <div class="drawer-actions">
+                <button type="button" id="drawer-done-btn" class="btn btn-primary btn-pill btn-lg btn-full">Got
+                    It</button>
+            </div>
+        </div>
+    </aside>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <script>
-        const logoutBtn = document.getElementById('logout-btn');
-        const messageEl = document.getElementById('message');
+        (function () {
+            var root = document.documentElement;
+            var themeToggle = document.getElementById("theme-toggle");
+            var themeLabel = document.getElementById("theme-label");
+            var sunIcon = document.getElementById("theme-icon-sun");
+            var moonIcon = document.getElementById("theme-icon-moon");
 
-        logoutBtn.addEventListener('click', async () => {
-            messageEl.textContent = '';
-
-            try {
-                // Send logout request with session credentials so Django ends the user session.
-                const response = await fetch('/api/logout/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include'
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (response.ok) {
-                    window.location.href = data.redirect_url || '/login/';
-                } else {
-                    messageEl.textContent = data.error || 'Logout failed.';
-                }
-            } catch (err) {
-                messageEl.textContent = 'Network error occurred while logging out.';
+            function syncThemeUI() {
+                var current = root.getAttribute("data-theme") || "light";
+                var isDark = current === "dark";
+                themeLabel.textContent = isDark ? "Light" : "Dark";
+                sunIcon.classList.toggle("hidden", !isDark);
+                moonIcon.classList.toggle("hidden", isDark);
             }
-        });
+
+            syncThemeUI();
+
+            themeToggle.addEventListener("click", function () {
+                var current = root.getAttribute("data-theme") || "light";
+                var next = current === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
+                localStorage.setItem("theme", next);
+                syncThemeUI();
+            });
+
+            var menuToggle = document.getElementById("menu-toggle");
+            var mobileNav = document.getElementById("mobile-nav");
+            menuToggle.addEventListener("click", function () {
+                var open = !mobileNav.hasAttribute("hidden");
+                if (open) {
+                    mobileNav.setAttribute("hidden", "");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                } else {
+                    mobileNav.removeAttribute("hidden");
+                    menuToggle.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            var progressBar = document.getElementById("scroll-progress");
+            function updateScrollProgress() {
+                var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+                var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + "%";
+            }
+            window.addEventListener("scroll", updateScrollProgress, { passive: true });
+            updateScrollProgress();
+
+            // Ensure 2-letter fallback initials if template slice wasn't rendered or was shorter
+            var initialsEl = document.getElementById("avatar-initials");
+            if (initialsEl) {
+                var rawText = (initialsEl.textContent || "").trim();
+                if (rawText.length < 2) {
+                    var uname = "{{ user.username|default:'PL' }}".trim();
+                    initialsEl.textContent = (uname.slice(0, 2) || "PL").toUpperCase();
+                }
+            }
+
+            // Toast helper with dedicated .toast-title and .toast-msg elements
+            var toastRegion = document.getElementById("toast-region");
+            function showToast(title, detail, type) {
+                var toast = document.createElement("div");
+                toast.className = "toast-item " + (type === "success" ? "toast-success" : type === "error" ? "toast-error" : "");
+
+                var iconWrap = document.createElement("span");
+                iconWrap.className = "toast-icon";
+                iconWrap.setAttribute("aria-hidden", "true");
+                iconWrap.innerHTML = type === "success"
+                    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>'
+                    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>';
+
+                var contentWrap = document.createElement("div");
+                contentWrap.className = "toast-content";
+
+                var titleEl = document.createElement("div");
+                titleEl.className = "toast-title";
+                titleEl.textContent = title;
+
+                var msgEl = document.createElement("div");
+                msgEl.className = "toast-msg";
+                msgEl.textContent = detail;
+
+                contentWrap.appendChild(titleEl);
+                contentWrap.appendChild(msgEl);
+
+                var closeBtn = document.createElement("button");
+                closeBtn.type = "button";
+                closeBtn.className = "toast-close";
+                closeBtn.setAttribute("aria-label", "Dismiss notification");
+                closeBtn.innerHTML = "&times;";
+
+                function dismiss() {
+                    toast.classList.remove("is-shown");
+                    setTimeout(function () {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 240);
+                }
+
+                closeBtn.addEventListener("click", dismiss);
+
+                toast.appendChild(iconWrap);
+                toast.appendChild(contentWrap);
+                toast.appendChild(closeBtn);
+                toastRegion.appendChild(toast);
+
+                requestAnimationFrame(function () {
+                    toast.classList.add("is-shown");
+                });
+                setTimeout(dismiss, 4500);
+            }
+
+            var soonTopics = {
+                hub: {
+                    kicker: "Coming Soon",
+                    title: "Play Requests",
+                    summary: "Coming soon — direct play requests between players in the same game are on the way.",
+                    points: [
+                        "Browse players by game and check who is ready to play.",
+                        "Send a direct request to team up or run a 1v1.",
+                        "Coming soon in the next update."
+                    ]
+                },
+                players: {
+                    kicker: "Coming Soon",
+                    title: "Find Teammates",
+                    summary: "Coming soon — game-filtered teammate discovery will appear here.",
+                    points: [
+                        "Filter players by PES / eFootball, Call of Duty, PUBG, or other games.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                requests: {
+                    kicker: "Coming Soon",
+                    title: "Request to Play",
+                    summary: "Coming soon — sending and managing play requests is in development.",
+                    points: [
+                        "Send requests to players sharing your game.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                scrims: {
+                    kicker: "Coming Soon",
+                    title: "Small Community Scrims",
+                    summary: "Coming soon — lightweight community tournaments and scrims are coming soon.",
+                    points: [
+                        "Host small 1v1s, squad scrims, or mini-cups.",
+                        "Invite players you have connected with.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                profile: {
+                    kicker: "Coming Soon",
+                    title: "Profile & Games",
+                    summary: "Coming soon — editing your bio, avatar, and game list from the dashboard is coming soon.",
+                    points: [
+                        "Update your profile bio and avatar.",
+                        "Add or remove games you play.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                pes: {
+                    kicker: "PES / eFootball · Coming Soon",
+                    title: "PES / eFootball",
+                    summary: "Coming soon — PES / eFootball player matching and mini-cups are being built.",
+                    points: [
+                        "1v1 friendly matches and co-op sessions.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                cod: {
+                    kicker: "Call of Duty · Coming Soon",
+                    title: "Call of Duty",
+                    summary: "Coming soon — Call of Duty squad matching and scrims are being built.",
+                    points: [
+                        "Ranked queues, objective modes, and custom scrims.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                pubg: {
+                    kicker: "PUBG · Coming Soon",
+                    title: "PUBG",
+                    summary: "Coming soon — PUBG duo and squad matching is being built.",
+                    points: [
+                        "Duo partners, four-player squads, and small scrims.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                more: {
+                    kicker: "Additional Titles · Coming Soon",
+                    title: "More Games",
+                    summary: "Coming soon — connecting across additional games is in development.",
+                    points: [
+                        "Add extra titles to your player profile.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                step1: {
+                    kicker: "Step 01 · Coming Soon",
+                    title: "Create your player profile",
+                    summary: "Coming soon — full profile game selection tools are on the way.",
+                    points: [
+                        "Your account bio and avatar are displayed in the sidebar.",
+                        "Game selection controls coming soon."
+                    ]
+                },
+                step2: {
+                    kicker: "Step 02 · Coming Soon",
+                    title: "Browse players by game",
+                    summary: "Coming soon — browsing active players per game will launch soon.",
+                    points: [
+                        "View players grouped by game.",
+                        "Coming soon in the hub."
+                    ]
+                },
+                step3: {
+                    kicker: "Step 03 · Coming Soon",
+                    title: "Send a request and play",
+                    summary: "Coming soon — sending play requests and inviting players to scrims is coming soon.",
+                    points: [
+                        "Connect with teammates and host small tournaments.",
+                        "Coming soon in the hub."
+                    ]
+                }
+            };
+
+            var drawer = document.getElementById("info-drawer");
+            var backdrop = document.getElementById("drawer-backdrop");
+            var closeBtn = document.getElementById("close-drawer-btn");
+            var doneBtn = document.getElementById("drawer-done-btn");
+            var openHeaderBtn = document.getElementById("open-drawer-btn");
+            var openSidebarBtn = document.getElementById("sidebar-panel-btn");
+            var handle = document.getElementById("drawer-drag-handle");
+
+            var drawerKicker = document.getElementById("drawer-kicker");
+            var drawerTitle = document.getElementById("drawer-title");
+            var drawerSummary = document.getElementById("drawer-summary");
+            var drawerPoints = document.getElementById("drawer-points");
+
+            function renderSoonTopic(key) {
+                var data = soonTopics[key] || soonTopics.hub;
+                drawerKicker.textContent = data.kicker;
+                drawerTitle.textContent = data.title;
+                drawerSummary.textContent = data.summary;
+                drawerPoints.innerHTML = "";
+                data.points.forEach(function (item) {
+                    var li = document.createElement("li");
+                    li.textContent = item;
+                    drawerPoints.appendChild(li);
+                });
+            }
+
+            function openDrawer(key) {
+                renderSoonTopic(key || "hub");
+                drawer.style.transform = "";
+                drawer.removeAttribute("hidden");
+                backdrop.removeAttribute("hidden");
+                requestAnimationFrame(function () {
+                    drawer.classList.add("is-open");
+                    backdrop.classList.add("is-open");
+                });
+            }
+
+            function closeDrawer() {
+                drawer.classList.remove("is-open");
+                backdrop.classList.remove("is-open");
+                drawer.style.transform = "";
+                setTimeout(function () {
+                    if (!drawer.classList.contains("is-open")) {
+                        drawer.setAttribute("hidden", "");
+                        backdrop.setAttribute("hidden", "");
+                    }
+                }, 260);
+            }
+
+            document.querySelectorAll("[data-soon-key]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    if (el.classList.contains("side-link")) {
+                        document.querySelectorAll(".side-link").forEach(function (btn) {
+                            btn.classList.remove("is-active");
+                        });
+                        el.classList.add("is-active");
+                    }
+                    openDrawer(el.getAttribute("data-soon-key"));
+                });
+            });
+
+            openHeaderBtn.addEventListener("click", function () { openDrawer("hub"); });
+            openSidebarBtn.addEventListener("click", function () { openDrawer("hub"); });
+            closeBtn.addEventListener("click", closeDrawer);
+            doneBtn.addEventListener("click", closeDrawer);
+            backdrop.addEventListener("click", closeDrawer);
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && !drawer.hasAttribute("hidden")) {
+                    closeDrawer();
+                }
+            });
+
+            var dragging = false;
+            var startX = 0;
+            var startY = 0;
+            var delta = 0;
+
+            function isDesktopDrawer() {
+                return window.matchMedia("(min-width: 900px)").matches;
+            }
+
+            handle.addEventListener("pointerdown", function (e) {
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                delta = 0;
+                drawer.style.transition = "none";
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener("pointermove", function (e) {
+                if (!dragging) return;
+                if (isDesktopDrawer()) {
+                    delta = Math.max(0, e.clientX - startX);
+                    drawer.style.transform = "translateX(" + delta + "px)";
+                } else {
+                    delta = Math.max(0, e.clientY - startY);
+                    drawer.style.transform = "translateY(" + delta + "px)";
+                }
+            });
+
+            function endDrag() {
+                if (!dragging) return;
+                dragging = false;
+                drawer.style.transition = "";
+                if (delta > 110) {
+                    closeDrawer();
+                } else {
+                    drawer.style.transform = "";
+                }
+                delta = 0;
+            }
+
+            handle.addEventListener("pointerup", endDrag);
+            handle.addEventListener("pointercancel", endDrag);
+
+            // Logout handler
+            var logoutBtn = document.getElementById("logout-btn");
+            var messageEl = document.getElementById("message");
+
+            logoutBtn.addEventListener("click", async function () {
+                messageEl.textContent = "";
+                logoutBtn.disabled = true;
+
+                try {
+                    // Send POST request to log out the current authenticated session.
+                    var response = await fetch("/api/logout/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include"
+                    });
+
+                    var data = await response.json().catch(function () { return {}; });
+
+                    if (response.ok) {
+                        showToast("Logged Out", data.message || "Session ended", "success");
+                        window.location.href = data.redirect_url || "/login/";
+                        return;
+                    } else {
+                        var errMsg = data.error || "Logout failed.";
+                        messageEl.textContent = errMsg;
+                        showToast("Logout Error", errMsg, "error");
+                    }
+                } catch (err) {
+                    var netMsg = "Network error occurred while logging out.";
+                    messageEl.textContent = netMsg;
+                    showToast("Connection Error", netMsg, "error");
+                }
+
+                logoutBtn.disabled = false;
+            });
+        })();
     </script>
 </body>
 
