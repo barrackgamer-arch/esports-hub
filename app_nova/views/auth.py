@@ -171,7 +171,7 @@ def login_view(request):
         allowed_hosts={request.get_host()},
         require_https=request.is_secure(),
     ):
-        redirect_url = raw_next          # preserve case — do NOT .lower()
+        redirect_url = raw_next
     else:
         redirect_url = "/u/dashboard/"
 
