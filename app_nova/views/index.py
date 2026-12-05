@@ -16,3 +16,9 @@ def dashboard(request):
         defaults={'bio': "Hey there! I am a member of Esport."},
     )
     return render(request, 'dashboard.html', {'user': request.user, 'profile': user_profile})
+
+
+@login_required(login_url='/login/')
+def profile(request):
+    # profile + user data will be loaded via api
+    return render(request, 'profile.html')

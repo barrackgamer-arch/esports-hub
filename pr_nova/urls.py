@@ -20,7 +20,7 @@ from django.urls import path, include
 # -------------------------------------------------------
 # Mother app, carries  general pages & logics like dash
 # auth, terms, privacy...
-from app_nova.views import index, auth
+from app_nova.views import index, auth, api
 # -------------------------------------
 
 urlpatterns = [
@@ -34,10 +34,12 @@ urlpatterns += [
     path("api/register/", auth.register_view, name="register_view"),
     path("api/login/", auth.login_view, name="login_view"),
     path("api/logout/", auth.logout_view, name="logout_view"),
+    path("/api/u/profile/data", api.profile_data, name="profile_data"),
 ]
 
 urlpatterns += [
     path('', index.index_home, name='index_home'),
+    path("profile/", index.profile, name="profile"),
     path("login/", auth.login_html, name="login_html"),
     path("register/", auth.register_html, name="register_html"),
     path("u/dashboard/", index.dashboard, name="dashboard"),
