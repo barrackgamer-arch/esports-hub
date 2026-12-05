@@ -138,9 +138,7 @@ def login_view(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
-    next_page = request.GET.get("next")
-    if (next_page is not None and next_page != ''):
-        next_page = next_page
+    raw_next = (request.GET.get("next") or data.get("next") or "").strip()
 
     email_addr = (data.get('email') or '').strip().lower()
     password = data.get('password') or ''
@@ -167,14 +165,15 @@ def login_view(request):
     auth_login(request, user)
 
     # Only allow nxt_pg if the url is to our host
-    if next_page and url_has_allowed_host_and_scheme(
-        next_page,
+    print(raw_next)
+    if raw_next and url_has_allowed_host_and_scheme(
+        raw_next,
         allowed_hosts={request.get_host()},
         require_https=request.is_secure(),
     ):
-        redirect_url = next_page.lower()
+        redirect_url = raw_next          # preserve case — do NOT .lower()
     else:
-        redirect_url = '/u/dashboard/'
+        redirect_url = "/u/dashboard/"
 
     return JsonResponse(
         {

@@ -34,7 +34,7 @@ urlpatterns += [
     path("api/register/", auth.register_view, name="register_view"),
     path("api/login/", auth.login_view, name="login_view"),
     path("api/logout/", auth.logout_view, name="logout_view"),
-    path("/api/u/profile/data", api.profile_data, name="profile_data"),
+    path("api/u/profile/data", api.profile_data, name="profile_data"),
 ]
 
 urlpatterns += [
