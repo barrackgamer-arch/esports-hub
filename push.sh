@@ -1,1 +1,1 @@
-git add . && git commit -m "${1:-wip}" -m "${2:-}" && git fetch origin && git rebase origin/main && git push --force-with-lease
+git add . && git commit -m "${*:-wip}" && git fetch origin && git rebase origin/main && git push --force-with-lease
