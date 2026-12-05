@@ -1,73 +1,77 @@
-/*
-
-Disclaimer:::: Made with Gemini Flash Pro
-
-*/
+/* Esports Hub - shared theme tokens, layout primitives and components */
 
 :root {
-    --background: #f7f4ee;
-    --foreground: #181512;
-    --card: rgba(255, 253, 249, 0.76);
-    --card-foreground: #181512;
-    --muted: #efeae0;
-    --muted-foreground: #5c5349;
-    --border: rgba(24, 21, 18, 0.13);
-    --input: rgba(24, 21, 18, 0.18);
-    --primary: #d95d24;
-    --primary-foreground: #fffaf6;
-    --secondary: rgba(24, 21, 18, 0.06);
-    --secondary-foreground: #181512;
-    --accent: rgba(15, 118, 110, 0.14);
-    --accent-foreground: #0f766e;
-    --destructive: #be123c;
-    --glass-blur: blur(18px) saturate(155%);
-    --scrollbar-thumb: rgba(120, 106, 90, 0.42);
-    --scrollbar-thumb-hover: rgba(217, 93, 36, 0.72);
+    color-scheme: dark;
+    --background: #080b0a;
+    --foreground: #edf6f1;
+    --card: rgba(21, 29, 25, 0.78);
+    --card-foreground: #edf6f1;
+    --muted: #151d19;
+    --muted-foreground: #9db3a8;
+    --border: rgba(190, 242, 218, 0.14);
+    --input: rgba(190, 242, 218, 0.2);
+    --primary: #12c98a;
+    --primary-foreground: #04120d;
+    --secondary: rgba(190, 242, 218, 0.07);
+    --secondary-foreground: #e4f2ea;
+    --accent: rgba(124, 216, 255, 0.15);
+    --accent-foreground: #7cd8ff;
+    --destructive: #ff6b5e;
+    --glass-blur: blur(20px) saturate(160%);
+    --scrollbar-thumb: rgba(157, 179, 168, 0.34);
+    --scrollbar-thumb-hover: rgba(18, 201, 138, 0.75);
+    --radius: 1.1rem;
+    --font-display: "Bebas Neue", "Arial Narrow", sans-serif;
+    --font-body: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+    --background: #f1f6f2;
+    --foreground: #0a1611;
+    --card: rgba(255, 255, 255, 0.82);
+    --card-foreground: #0a1611;
+    --muted: #e7efe9;
+    --muted-foreground: #4f665c;
+    --border: rgba(10, 46, 34, 0.14);
+    --input: rgba(10, 46, 34, 0.2);
+    --primary: #0b8f62;
+    --primary-foreground: #ffffff;
+    --secondary: rgba(10, 46, 34, 0.05);
+    --secondary-foreground: #0a1611;
+    --accent: rgba(11, 143, 98, 0.12);
+    --accent-foreground: #0a7a54;
+    --destructive: #b02a37;
+    --glass-blur: blur(18px) saturate(150%);
+    --scrollbar-thumb: rgba(79, 102, 92, 0.4);
+    --scrollbar-thumb-hover: rgba(11, 143, 98, 0.7);
     --radius: 1.1rem;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        --background: #111014;
-        --foreground: #f4f1ea;
-        --card: rgba(25, 23, 30, 0.76);
-        --card-foreground: #f4f1ea;
-        --muted: #18161d;
-        --muted-foreground: #a49d92;
-        --border: rgba(244, 241, 234, 0.12);
-        --input: rgba(244, 241, 234, 0.18);
-        --primary: #f97316;
-        --primary-foreground: #180c04;
-        --secondary: rgba(244, 241, 234, 0.08);
-        --secondary-foreground: #ebe6dc;
-        --accent: rgba(45, 212, 191, 0.15);
-        --accent-foreground: #5eead4;
-        --destructive: #fb7185;
-        --glass-blur: blur(20px) saturate(160%);
-        --scrollbar-thumb: rgba(164, 157, 146, 0.34);
-        --scrollbar-thumb-hover: rgba(249, 115, 22, 0.75);
+@media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) {
+        color-scheme: light;
+        --background: #f1f6f2;
+        --foreground: #0a1611;
+        --card: rgba(255, 255, 255, 0.82);
+        --card-foreground: #0a1611;
+        --muted: #e7efe9;
+        --muted-foreground: #4f665c;
+        --border: rgba(10, 46, 34, 0.14);
+        --input: rgba(10, 46, 34, 0.2);
+        --primary: #0b8f62;
+        --primary-foreground: #ffffff;
+        --secondary: rgba(10, 46, 34, 0.05);
+        --secondary-foreground: #0a1611;
+        --accent: rgba(11, 143, 98, 0.12);
+        --accent-foreground: #0a7a54;
+        --destructive: #b02a37;
+        --glass-blur: blur(18px) saturate(150%);
+        --scrollbar-thumb: rgba(79, 102, 92, 0.4);
+        --scrollbar-thumb-hover: rgba(11, 143, 98, 0.7);
+        --radius: 1.1rem;
     }
-}
-
-[data-theme="dark"] {
-    --background: #111014;
-    --foreground: #f4f1ea;
-    --card: rgba(25, 23, 30, 0.76);
-    --card-foreground: #f4f1ea;
-    --muted: #18161d;
-    --muted-foreground: #a49d92;
-    --border: rgba(244, 241, 234, 0.12);
-    --input: rgba(244, 241, 234, 0.18);
-    --primary: #f97316;
-    --primary-foreground: #180c04;
-    --secondary: rgba(244, 241, 234, 0.08);
-    --secondary-foreground: #ebe6dc;
-    --accent: rgba(45, 212, 191, 0.15);
-    --accent-foreground: #5eead4;
-    --destructive: #fb7185;
-    --glass-blur: blur(20px) saturate(160%);
-    --scrollbar-thumb: rgba(164, 157, 146, 0.34);
-    --scrollbar-thumb-hover: rgba(249, 115, 22, 0.75);
 }
 
 *,
@@ -109,7 +113,7 @@ html {
 }
 
 body {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
     background-color: var(--background);
     color: var(--foreground);
     line-height: 1.55;
@@ -143,12 +147,14 @@ body {
     pointer-events: none;
     z-index: -1;
     background-image:
+        radial-gradient(120% 90% at 100% 0%, rgba(18, 201, 138, 0.16), transparent 58%),
+        radial-gradient(90% 80% at 0% 0%, rgba(124, 216, 255, 0.1), transparent 60%),
         linear-gradient(to right, var(--border) 1px, transparent 1px),
         linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 90%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 90%);
-    opacity: 0.45;
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 92%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 92%);
+    opacity: 0.55;
 }
 
 /* Scroll Reveal */
@@ -1019,4 +1025,32 @@ textarea {
     .drawer-body {
         padding-left: 1.75rem;
     }
+}
+
+/* Display type */
+.brand-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1;
+}
+
+.hero h1,
+.section-head h2,
+.auth-header h1,
+.dash-main h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 0.98;
+}
+
+.hero h1 {
+    font-size: clamp(2.85rem, 5.4vw, 3.95rem);
+    margin-bottom: 1.1rem;
+}
+
+.section-head h2 {
+    font-size: clamp(1.95rem, 3vw, 2.45rem);
 }
