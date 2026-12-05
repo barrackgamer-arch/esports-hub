@@ -1,1 +1,1 @@
-git add . && git commit -m "Added start.sh for running before any code changes and push.sh for pushing to -b we're in" && git fetch origin && git rebase origin/main && git push --force-with-lease
+git add . && git commit -m "${1:-wip}" && git fetch origin && git rebase origin/main && git push --force-with-lease
