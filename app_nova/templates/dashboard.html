@@ -346,16 +346,6 @@
             color: var(--muted-foreground);
         }
 
-        .coming-soon-box {
-            padding: 1rem 1.15rem;
-            border-radius: 1rem;
-            background-color: var(--accent);
-            border: 1px solid var(--border);
-            color: var(--accent-foreground);
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
         #message {
             font-size: 0.9rem;
             font-weight: 600;
@@ -471,6 +461,211 @@
         .toast-close:hover {
             color: var(--foreground);
         }
+
+        /* Player workspace */
+        .space-frame {
+            padding: 1.15rem;
+        }
+
+        .space-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .space-tab {
+            padding: 0.55rem 1rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background-color: var(--card);
+            color: var(--muted-foreground);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .space-tab:hover {
+            color: var(--foreground);
+            border-color: var(--primary);
+        }
+
+        .space-tab.is-active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .space-panel[hidden] {
+            display: none;
+        }
+
+        .space-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .space-chip {
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background-color: transparent;
+            color: var(--muted-foreground);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .space-chip:hover {
+            color: var(--foreground);
+            border-color: var(--primary);
+        }
+
+        .space-chip.is-active {
+            background-color: var(--accent);
+            border-color: var(--accent-foreground);
+            color: var(--accent-foreground);
+        }
+
+        .space-field {
+            display: grid;
+            gap: 0.35rem;
+        }
+
+        .space-field label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted-foreground);
+        }
+
+        .space-input,
+        .space-select,
+        .space-textarea {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.8rem;
+            border: 1px solid var(--input);
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .space-input:focus,
+        .space-select:focus,
+        .space-textarea:focus {
+            outline: 2px solid var(--ring);
+            outline-offset: 1px;
+        }
+
+        .space-textarea {
+            min-height: 5.5rem;
+            resize: vertical;
+        }
+
+        .space-form {
+            display: grid;
+            gap: 0.85rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 720px) {
+            .space-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .space-form .span-2 {
+                grid-column: span 2;
+            }
+        }
+
+        .space-list {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1.1rem;
+        }
+
+        .space-item {
+            display: grid;
+            gap: 0.45rem;
+            padding: 1rem 1.1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background-color: var(--card);
+        }
+
+        .space-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .space-item h4 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .space-item p {
+            font-size: 0.88rem;
+            color: var(--muted-foreground);
+            overflow-wrap: anywhere;
+        }
+
+        .space-item-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .space-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--muted-foreground);
+        }
+
+        .space-empty {
+            margin-top: 1.1rem;
+            padding: 1.4rem;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            text-align: center;
+            color: var(--muted-foreground);
+            font-size: 0.9rem;
+        }
+
+        .space-empty strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--foreground);
+            font-size: 0.98rem;
+        }
+
+        .space-local-note {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--muted-foreground);
+        }
+
+        .space-count {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--muted-foreground);
+        }
     </style>
 </head>
 
@@ -573,21 +768,17 @@
             </div>
 
             <nav class="side-nav" aria-label="Sidebar Sections">
-                <button type="button" class="side-link is-active" data-soon-key="players">
+                <button type="button" class="side-link is-active" data-space-link="teammates">
                     <span>Find Teammates</span>
-                    <span class="chip glass">Soon</span>
                 </button>
-                <button type="button" class="side-link" data-soon-key="requests">
+                <button type="button" class="side-link" data-space-link="requests">
                     <span>Play Requests</span>
-                    <span class="chip glass">Soon</span>
                 </button>
-                <button type="button" class="side-link" data-soon-key="scrims">
+                <button type="button" class="side-link" data-space-link="scrims">
                     <span>Small Scrims</span>
-                    <span class="chip glass">Soon</span>
                 </button>
-                <button type="button" class="side-link" data-soon-key="profile">
+                <button type="button" class="side-link" data-space-link="profile">
                     <span>Edit Profile</span>
-                    <span class="chip glass">Soon</span>
                 </button>
             </nav>
 
@@ -607,7 +798,7 @@
                     <p id="message"></p>
                 </div>
                 <div>
-                    <button type="button" data-soon-key="hub" class="btn btn-primary btn-pill btn-lg">
+                    <button type="button" data-space-link="requests" class="btn btn-primary btn-pill btn-lg">
                         <span>New Play Request</span>
                     </button>
                 </div>
@@ -616,19 +807,19 @@
             <section id="recap-games" class="recap-section">
                 <div class="recap-head">
                     <span class="section-kicker">Games</span>
-                    <h2>Game spaces recap</h2>
-                    <p class="muted">Tap any game card to open the panel—interactive game lobbies are coming soon.</p>
+                    <h2>Game spaces</h2>
+                    <p class="muted">Open a game to filter teammates, queue a request, or host a scrim in that title.</p>
                 </div>
 
                 <div class="recap-games-grid">
-                    <button type="button" class="recap-game-card" data-soon-key="pes">
+                    <button type="button" class="recap-game-card" data-game-space="pes">
                         <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTz5m7DKU_63iSkeL5_sABlV9zsAf0rMgvPNxvrYhM0R4n1iEjwun9vJuAzrRPgEwD-Yg5CG8s109CiR7c"
                             alt="Stadium pitch under floodlights" class="recap-img">
                         <div class="recap-scrim"></div>
                         <div class="recap-card-body">
                             <div class="recap-card-top">
                                 <span class="chip glass">PES / eFootball</span>
-                                <span class="soon-pill">Coming Soon</span>
+                                <span class="soon-pill">Game space</span>
                             </div>
                             <div class="recap-card-bottom">
                                 <h3>PES / eFootball</h3>
@@ -637,14 +828,14 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-soon-key="cod">
+                    <button type="button" class="recap-game-card" data-game-space="cod">
                         <img src="https://cdn.oneesports.gg/wp-content/uploads/2023/11/X8-VR-site-1024x576.jpg"
                             alt="Tactical shooter combat arena" class="recap-img">
                         <div class="recap-scrim"></div>
                         <div class="recap-card-body">
                             <div class="recap-card-top">
                                 <span class="chip glass">Call of Duty</span>
-                                <span class="soon-pill">Coming Soon</span>
+                                <span class="soon-pill">Game space</span>
                             </div>
                             <div class="recap-card-bottom">
                                 <h3>Call of Duty</h3>
@@ -653,14 +844,14 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-soon-key="pubg">
+                    <button type="button" class="recap-game-card" data-game-space="pubg">
                         <img src="https://i.redd.it/l3kchpabp65h1.jpg" alt="Sunset island terrain for squad drops"
                             class="recap-img">
                         <div class="recap-scrim"></div>
                         <div class="recap-card-body">
                             <div class="recap-card-top">
                                 <span class="chip glass">PUBG</span>
-                                <span class="soon-pill">Coming Soon</span>
+                                <span class="soon-pill">Game space</span>
                             </div>
                             <div class="recap-card-bottom">
                                 <h3>PUBG</h3>
@@ -669,14 +860,14 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-soon-key="more">
+                    <button type="button" class="recap-game-card" data-game-space="more">
                         <img src="https://traxion.gg/wp-content/uploads/2024/11/Rocket-League-Season-17-Neo-Tokyo-Arcade-arena-1024x576.jpg"
                             alt="Neon stadium arena at night" class="recap-img">
                         <div class="recap-scrim"></div>
                         <div class="recap-card-body">
                             <div class="recap-card-top">
                                 <span class="chip glass">More Games</span>
-                                <span class="soon-pill">Coming Soon</span>
+                                <span class="soon-pill">Game space</span>
                             </div>
                             <div class="recap-card-bottom">
                                 <h3>Additional Titles</h3>
@@ -684,6 +875,158 @@
                             </div>
                         </div>
                     </button>
+                </div>
+            </section>
+
+            <section id="player-space" class="recap-section">
+                <div class="recap-head">
+                    <span class="section-kicker">Player Space</span>
+                    <h2>Your games in motion</h2>
+                    <p class="muted">Filters, requests and scrims work now and stay on this device until the live
+                        player endpoints are connected.</p>
+                </div>
+
+                <div class="space-tabs" role="tablist" aria-label="Player workspace">
+                    <button type="button" class="space-tab is-active" role="tab" aria-selected="true"
+                        data-space-tab="teammates">Find teammates</button>
+                    <button type="button" class="space-tab" role="tab" aria-selected="false"
+                        data-space-tab="requests">Play requests</button>
+                    <button type="button" class="space-tab" role="tab" aria-selected="false"
+                        data-space-tab="scrims">Small scrims</button>
+                    <button type="button" class="space-tab" role="tab" aria-selected="false"
+                        data-space-tab="profile">Edit profile</button>
+                </div>
+
+                <div class="glass-card space-frame">
+                    <div class="space-panel" id="space-teammates" role="tabpanel" aria-label="Find teammates">
+                        <div class="space-toolbar" id="teammate-filters">
+                            <button type="button" class="space-chip is-active" data-filter-game="all">All
+                                games</button>
+                            <button type="button" class="space-chip" data-filter-game="pes">PES / eFootball</button>
+                            <button type="button" class="space-chip" data-filter-game="cod">Call of Duty</button>
+                            <button type="button" class="space-chip" data-filter-game="pubg">PUBG</button>
+                            <button type="button" class="space-chip" data-filter-game="more">Other titles</button>
+                        </div>
+
+                        <div class="space-toolbar" style="margin-top: 0.8rem;">
+                            <input id="teammate-search" class="space-input" type="search"
+                                placeholder="Search players by name" aria-label="Search players by name"
+                                style="flex: 1 1 14rem; width: auto;">
+                            <span class="space-count" id="teammate-count">0 players</span>
+                        </div>
+
+                        <div class="space-list" id="teammate-list"></div>
+
+                        <div class="space-empty" id="teammate-empty">
+                            <strong>No players loaded yet</strong>
+                            Player discovery reads from <code>/api/u/players/</code> once that endpoint is live. Your
+                            game filter is already set.
+                        </div>
+                    </div>
+
+                    <div class="space-panel" id="space-requests" role="tabpanel" aria-label="Play requests" hidden>
+                        <form class="space-form" id="request-form">
+                            <div class="space-field">
+                                <label for="request-game">Game</label>
+                                <select id="request-game" class="space-select">
+                                    <option value="pes">PES / eFootball</option>
+                                    <option value="cod">Call of Duty</option>
+                                    <option value="pubg">PUBG</option>
+                                    <option value="more">Other titles</option>
+                                </select>
+                            </div>
+                            <div class="space-field">
+                                <label for="request-player">Player</label>
+                                <input id="request-player" class="space-input" type="text" maxlength="40"
+                                    placeholder="Username" required>
+                            </div>
+                            <div class="space-field span-2">
+                                <label for="request-note">Note</label>
+                                <textarea id="request-note" class="space-textarea" maxlength="240"
+                                    placeholder="1v1 tonight after 8pm, friendly only"></textarea>
+                            </div>
+                            <div class="span-2 space-item-actions">
+                                <button type="submit" class="btn btn-primary btn-pill">Queue request</button>
+                                <span class="space-local-note" id="request-hint">Saved on this device</span>
+                            </div>
+                        </form>
+
+                        <div class="space-list" id="request-list"></div>
+
+                        <div class="space-empty" id="request-empty">
+                            <strong>No requests yet</strong>
+                            Queue one above. Sent requests appear here with their status until the server endpoints
+                            are connected.
+                        </div>
+                    </div>
+
+                    <div class="space-panel" id="space-scrims" role="tabpanel" aria-label="Small scrims" hidden>
+                        <form class="space-form" id="scrim-form">
+                            <div class="space-field span-2">
+                                <label for="scrim-title">Scrim title</label>
+                                <input id="scrim-title" class="space-input" type="text" maxlength="60"
+                                    placeholder="Saturday night PES cup" required>
+                            </div>
+                            <div class="space-field">
+                                <label for="scrim-game">Game</label>
+                                <select id="scrim-game" class="space-select">
+                                    <option value="pes">PES / eFootball</option>
+                                    <option value="cod">Call of Duty</option>
+                                    <option value="pubg">PUBG</option>
+                                    <option value="more">Other titles</option>
+                                </select>
+                            </div>
+                            <div class="space-field">
+                                <label for="scrim-format">Format</label>
+                                <select id="scrim-format" class="space-select">
+                                    <option value="1v1">1v1</option>
+                                    <option value="duo">Duo</option>
+                                    <option value="squad">Squad</option>
+                                    <option value="cup">Mini-cup</option>
+                                </select>
+                            </div>
+                            <div class="space-field">
+                                <label for="scrim-slots">Slots</label>
+                                <input id="scrim-slots" class="space-input" type="number" min="2" max="32" value="4">
+                            </div>
+                            <div class="space-field">
+                                <label for="scrim-when">When</label>
+                                <input id="scrim-when" class="space-input" type="text" maxlength="40"
+                                    placeholder="Tonight, 21:00">
+                            </div>
+                            <div class="span-2 space-item-actions">
+                                <button type="submit" class="btn btn-primary btn-pill">Create scrim</button>
+                                <span class="space-local-note">Saved on this device</span>
+                            </div>
+                        </form>
+
+                        <div class="space-list" id="scrim-list"></div>
+
+                        <div class="space-empty" id="scrim-empty">
+                            <strong>No scrims hosted</strong>
+                            Host a small 1v1, squad scrim or mini-cup. Bracket tools arrive with the tournament
+                            endpoints.
+                        </div>
+                    </div>
+
+                    <div class="space-panel" id="space-profile" role="tabpanel" aria-label="Edit profile" hidden>
+                        <form class="space-form" id="profile-form">
+                            <div class="space-field span-2">
+                                <label for="profile-avatar-url">Avatar URL</label>
+                                <input id="profile-avatar-url" class="space-input" type="url"
+                                    placeholder="https://example.com/avatar.png">
+                            </div>
+                            <div class="space-field span-2">
+                                <label for="profile-bio-input">Bio</label>
+                                <textarea id="profile-bio-input" class="space-textarea" maxlength="240"
+                                    placeholder="What you play and who you play with."></textarea>
+                            </div>
+                            <div class="span-2 space-item-actions">
+                                <button type="submit" class="btn btn-primary btn-pill">Save profile</button>
+                                <span class="space-local-note" id="profile-hint">Profile endpoint pending</span>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </section>
 
@@ -695,20 +1038,20 @@
                 </div>
 
                 <div class="recap-actions-grid">
-                    <button type="button" class="glass-card recap-tile" data-soon-key="requests">
-                        <span class="chip glass">Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="requests">
+                        <span class="chip glass">Open</span>
                         <h3>Request to play</h3>
                         <p>Browse players in your game and send a direct play request.</p>
                     </button>
 
-                    <button type="button" class="glass-card recap-tile" data-soon-key="scrims">
-                        <span class="chip glass">Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="scrims">
+                        <span class="chip glass">Open</span>
                         <h3>Small community scrims</h3>
                         <p>Host compact 1v1s, squad scrims, or mini-cups with connections.</p>
                     </button>
 
-                    <button type="button" class="glass-card recap-tile" data-soon-key="profile">
-                        <span class="chip glass">Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="profile">
+                        <span class="chip glass">Open</span>
                         <h3>Multi-game profile</h3>
                         <p>Manage the games on your profile as new hub tools roll out.</p>
                     </button>
@@ -723,20 +1066,20 @@
                 </div>
 
                 <div class="recap-actions-grid">
-                    <button type="button" class="glass-card recap-tile" data-soon-key="step1">
-                        <span class="step-badge">01 · Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="profile">
+                        <span class="step-badge">01</span>
                         <h3>Create your player profile</h3>
                         <p>Set your bio, avatar, and active games.</p>
                     </button>
 
-                    <button type="button" class="glass-card recap-tile" data-soon-key="step2">
-                        <span class="step-badge">02 · Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="teammates">
+                        <span class="step-badge">02</span>
                         <h3>Browse players by game</h3>
                         <p>Filter players by the game you want to play.</p>
                     </button>
 
-                    <button type="button" class="glass-card recap-tile" data-soon-key="step3">
-                        <span class="step-badge">03 · Coming Soon</span>
+                    <button type="button" class="glass-card recap-tile" data-space-link="requests">
+                        <span class="step-badge">03</span>
                         <h3>Send a request and play</h3>
                         <p>Connect for matches or invite players into small scrims.</p>
                     </button>
@@ -769,7 +1112,7 @@
 
         <div class="drawer-header">
             <div>
-                <span id="drawer-kicker" class="drawer-kicker">Coming Soon</span>
+                <span id="drawer-kicker" class="drawer-kicker">Account Status</span>
                 <h2 id="drawer-title">Feature Status</h2>
             </div>
             <button type="button" id="close-drawer-btn" class="btn btn-glass btn-pill btn-md" aria-label="Close panel">
@@ -781,8 +1124,6 @@
         </div>
 
         <div id="drawer-body" class="drawer-body">
-            <div class="coming-soon-box" id="drawer-soon-banner">Coming soon — this feature is currently in development.
-            </div>
             <p id="drawer-summary" class="muted"></p>
             <ul id="drawer-points" class="drawer-list"></ul>
             <div class="drawer-actions">
@@ -913,9 +1254,388 @@
                     });
             })();
 
+            // ---------------------------------------------------------------
+            // Player workspace: teammates, requests, scrims and profile edits.
+            // Everything writes locally until the matching API endpoints exist.
+            // ---------------------------------------------------------------
+            var SPACE_KEYS = { requests: "eh.requests.v1", scrims: "eh.scrims.v1", profile: "eh.profile.v1" };
+            var GAME_LABELS = { pes: "PES / eFootball", cod: "Call of Duty", pubg: "PUBG", more: "Other titles" };
+
+            function readStore(key) {
+                try {
+                    var raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function writeStore(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (error) {
+                    // Storage can be blocked; the UI still works for this session.
+                }
+            }
+
+            function spacePanel(name) {
+                return document.getElementById("space-" + name);
+            }
+
+            function openSpace(name) {
+                document.querySelectorAll("[data-space-tab]").forEach(function (tab) {
+                    var active = tab.getAttribute("data-space-tab") === name;
+                    tab.classList.toggle("is-active", active);
+                    tab.setAttribute("aria-selected", active ? "true" : "false");
+                });
+
+                document.querySelectorAll(".space-panel").forEach(function (panel) {
+                    panel.hidden = panel.id !== "space-" + name;
+                });
+
+                document.querySelectorAll(".side-link").forEach(function (link) {
+                    link.classList.toggle("is-active", link.getAttribute("data-space-link") === name);
+                });
+
+                var section = document.getElementById("player-space");
+                if (section) {
+                    section.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+
+            function setTeammateFilter(game) {
+                document.querySelectorAll("[data-filter-game]").forEach(function (chip) {
+                    chip.classList.toggle("is-active", chip.getAttribute("data-filter-game") === game);
+                });
+                renderTeammates(game, document.getElementById("teammate-search").value);
+            }
+
+            var teammateCache = [];
+            var teammateEmpty = document.getElementById("teammate-empty");
+
+            function renderTeammates(game, query) {
+                var list = document.getElementById("teammate-list");
+                var count = document.getElementById("teammate-count");
+                if (!list) return;
+
+                var term = (query || "").trim().toLowerCase();
+                var rows = teammateCache.filter(function (player) {
+                    var gameMatch = game === "all" || player.game === game;
+                    var nameMatch = !term || (player.username || "").toLowerCase().indexOf(term) !== -1;
+                    return gameMatch && nameMatch;
+                });
+
+                list.innerHTML = "";
+                rows.forEach(function (player) {
+                    var item = document.createElement("div");
+                    item.className = "space-item";
+
+                    var top = document.createElement("div");
+                    top.className = "space-item-top";
+
+                    var title = document.createElement("h4");
+                    title.textContent = player.username || "Player";
+                    top.appendChild(title);
+
+                    var tag = document.createElement("span");
+                    tag.className = "space-tag";
+                    tag.textContent = GAME_LABELS[player.game] || "Game";
+                    top.appendChild(tag);
+
+                    item.appendChild(top);
+                    list.appendChild(item);
+                });
+
+                if (count) {
+                    count.textContent = rows.length + (rows.length === 1 ? " player" : " players");
+                }
+                if (teammateEmpty) {
+                    teammateEmpty.hidden = rows.length > 0;
+                }
+            }
+
+            // Player discovery: the endpoint is optional, so a failure leaves the empty state.
+            fetch("/api/u/players/", { headers: { "Accept": "application/json" }, credentials: "include" })
+                .then(function (response) {
+                    if (!response.ok) return null;
+                    return response.json();
+                })
+                .then(function (payload) {
+                    if (!payload) return;
+                    var rows = Array.isArray(payload) ? payload : (payload.players || []);
+                    teammateCache = rows.map(function (row) {
+                        return { username: row.username || row.name, game: row.game || "more" };
+                    });
+                    renderTeammates("all", "");
+                })
+                .catch(function () {
+                    renderTeammates("all", "");
+                });
+
+            document.querySelectorAll("[data-filter-game]").forEach(function (chip) {
+                chip.addEventListener("click", function () {
+                    setTeammateFilter(chip.getAttribute("data-filter-game"));
+                });
+            });
+
+            var teammateSearch = document.getElementById("teammate-search");
+            if (teammateSearch) {
+                teammateSearch.addEventListener("input", function () {
+                    var active = document.querySelector("[data-filter-game].is-active");
+                    setTeammateFilter(active ? active.getAttribute("data-filter-game") : "all");
+                });
+            }
+
+            // Play requests -------------------------------------------------
+            var requestForm = document.getElementById("request-form");
+            var requestList = document.getElementById("request-list");
+            var requestEmpty = document.getElementById("request-empty");
+
+            function renderRequests() {
+                if (!requestList) return;
+                var rows = readStore(SPACE_KEYS.requests);
+                requestList.innerHTML = "";
+
+                rows.forEach(function (row) {
+                    var item = document.createElement("div");
+                    item.className = "space-item";
+
+                    var top = document.createElement("div");
+                    top.className = "space-item-top";
+
+                    var title = document.createElement("h4");
+                    title.textContent = row.player;
+                    top.appendChild(title);
+
+                    var tag = document.createElement("span");
+                    tag.className = "space-tag";
+                    tag.textContent = row.status || "queued";
+                    top.appendChild(tag);
+                    item.appendChild(top);
+
+                    if (row.note) {
+                        var note = document.createElement("p");
+                        note.textContent = row.note;
+                        item.appendChild(note);
+                    }
+
+                    var meta = document.createElement("p");
+                    meta.className = "space-count";
+                    meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.created;
+                    item.appendChild(meta);
+
+                    var actions = document.createElement("div");
+                    actions.className = "space-item-actions";
+                    var cancel = document.createElement("button");
+                    cancel.type = "button";
+                    cancel.className = "btn btn-glass btn-pill btn-md";
+                    cancel.textContent = "Cancel";
+                    cancel.addEventListener("click", function () {
+                        var next = readStore(SPACE_KEYS.requests).filter(function (entry) {
+                            return entry.id !== row.id;
+                        });
+                        writeStore(SPACE_KEYS.requests, next);
+                        renderRequests();
+                        showToast("Request removed", "The queued request is no longer listed.", "success");
+                    });
+                    actions.appendChild(cancel);
+                    item.appendChild(actions);
+
+                    requestList.appendChild(item);
+                });
+
+                if (requestEmpty) {
+                    requestEmpty.hidden = rows.length > 0;
+                }
+            }
+
+            if (requestForm) {
+                requestForm.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    var player = document.getElementById("request-player").value.trim();
+                    if (!player) return;
+
+                    var rows = readStore(SPACE_KEYS.requests);
+                    rows.unshift({
+                        id: "req-" + Date.now(),
+                        game: document.getElementById("request-game").value,
+                        player: player,
+                        note: document.getElementById("request-note").value.trim(),
+                        status: "queued",
+                        created: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
+                    });
+                    writeStore(SPACE_KEYS.requests, rows);
+                    requestForm.reset();
+                    renderRequests();
+                    showToast("Request queued", "It is saved on this device until the server endpoint is live.", "success");
+                });
+            }
+
+            // Small scrims --------------------------------------------------
+            var scrimForm = document.getElementById("scrim-form");
+            var scrimList = document.getElementById("scrim-list");
+            var scrimEmpty = document.getElementById("scrim-empty");
+
+            function renderScrims() {
+                if (!scrimList) return;
+                var rows = readStore(SPACE_KEYS.scrims);
+                scrimList.innerHTML = "";
+
+                rows.forEach(function (row) {
+                    var item = document.createElement("div");
+                    item.className = "space-item";
+
+                    var top = document.createElement("div");
+                    top.className = "space-item-top";
+
+                    var title = document.createElement("h4");
+                    title.textContent = row.title;
+                    top.appendChild(title);
+
+                    var tag = document.createElement("span");
+                    tag.className = "space-tag";
+                    tag.textContent = row.format;
+                    top.appendChild(tag);
+                    item.appendChild(top);
+
+                    var meta = document.createElement("p");
+                    meta.className = "space-count";
+                    meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.slots + " slots · " +
+                        (row.when || "time TBD");
+                    item.appendChild(meta);
+
+                    var actions = document.createElement("div");
+                    actions.className = "space-item-actions";
+                    var remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "btn btn-glass btn-pill btn-md";
+                    remove.textContent = "Close scrim";
+                    remove.addEventListener("click", function () {
+                        var next = readStore(SPACE_KEYS.scrims).filter(function (entry) {
+                            return entry.id !== row.id;
+                        });
+                        writeStore(SPACE_KEYS.scrims, next);
+                        renderScrims();
+                        showToast("Scrim closed", "It has been removed from your list.", "success");
+                    });
+                    actions.appendChild(remove);
+                    item.appendChild(actions);
+
+                    scrimList.appendChild(item);
+                });
+
+                if (scrimEmpty) {
+                    scrimEmpty.hidden = rows.length > 0;
+                }
+            }
+
+            if (scrimForm) {
+                scrimForm.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    var title = document.getElementById("scrim-title").value.trim();
+                    if (!title) return;
+
+                    var rows = readStore(SPACE_KEYS.scrims);
+                    rows.unshift({
+                        id: "scrim-" + Date.now(),
+                        title: title,
+                        game: document.getElementById("scrim-game").value,
+                        format: document.getElementById("scrim-format").value,
+                        slots: document.getElementById("scrim-slots").value || "4",
+                        when: document.getElementById("scrim-when").value.trim()
+                    });
+                    writeStore(SPACE_KEYS.scrims, rows);
+                    scrimForm.reset();
+                    document.getElementById("scrim-slots").value = "4";
+                    renderScrims();
+                    showToast("Scrim created", "Listed on this device until the scrim endpoint is live.", "success");
+                });
+            }
+
+            // Profile editor ------------------------------------------------
+            var profileForm = document.getElementById("profile-form");
+            var avatarInput = document.getElementById("profile-avatar-url");
+            var bioInput = document.getElementById("profile-bio-input");
+            var currentBio = (document.getElementById("profile-bio") || {}).textContent || "";
+            var currentAvatar = document.querySelector("#profile-avatar img");
+
+            if (profileForm) {
+                if (bioInput) bioInput.value = currentBio.trim() === "No bio added yet." ? "" : currentBio.trim();
+                if (avatarInput && currentAvatar) avatarInput.value = currentAvatar.getAttribute("src") || "";
+
+                profileForm.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    var payload = {
+                        avatar: avatarInput ? avatarInput.value.trim() : "",
+                        bio: bioInput ? bioInput.value.trim() : ""
+                    };
+
+                    writeStore(SPACE_KEYS.profile, payload);
+
+                    var bioEl = document.getElementById("profile-bio");
+                    if (bioEl) bioEl.textContent = payload.bio || "No bio added yet.";
+
+                    if (payload.avatar) {
+                        var slot = document.getElementById("profile-avatar");
+                        if (slot) {
+                            slot.textContent = "";
+                            var image = document.createElement("img");
+                            image.src = payload.avatar;
+                            image.alt = "Player avatar";
+                            image.id = "avatar-image";
+                            slot.appendChild(image);
+                        }
+                    }
+
+                    fetch("/api/u/profile/update/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify(payload)
+                    }).then(function (response) {
+                        if (response.ok) {
+                            showToast("Profile saved", "The server accepted your changes.", "success");
+                        } else {
+                            showToast("Saved on this device", "The profile update endpoint is not live yet.", "success");
+                        }
+                    }).catch(function () {
+                        showToast("Saved on this device", "The profile update endpoint is not live yet.", "success");
+                    });
+                });
+            }
+
+            document.querySelectorAll("[data-space-tab]").forEach(function (tab) {
+                tab.addEventListener("click", function () {
+                    openSpace(tab.getAttribute("data-space-tab"));
+                });
+            });
+
+            document.querySelectorAll("[data-space-link]").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    openSpace(link.getAttribute("data-space-link"));
+                });
+            });
+
+            document.querySelectorAll("[data-game-space]").forEach(function (card) {
+                card.addEventListener("click", function () {
+                    var game = card.getAttribute("data-game-space");
+                    openSpace("teammates");
+                    setTeammateFilter(game);
+                    showToast(GAME_LABELS[game] || "Game", "Filtered to this game space.", "success");
+                });
+            });
+
+            renderRequests();
+            renderScrims();
+            renderTeammates("all", "");
+
             // Toast helper with dedicated .toast-title and .toast-msg elements
             var toastRegion = document.getElementById("toast-region");
             function showToast(title, detail, type) {
+                while (toastRegion.children.length >= 3) {
+                    toastRegion.removeChild(toastRegion.firstElementChild);
+                }
+
                 var toast = document.createElement("div");
                 toast.className = "toast-item " + (type === "success" ? "toast-success" : type === "error" ? "toast-error" : "");
 
@@ -966,118 +1686,16 @@
                 setTimeout(dismiss, 4500);
             }
 
-            var soonTopics = {
-                hub: {
-                    kicker: "Coming Soon",
-                    title: "Play Requests",
-                    summary: "Coming soon — direct play requests between players in the same game are on the way.",
-                    points: [
-                        "Browse players by game and check who is ready to play.",
-                        "Send a direct request to team up or run a 1v1.",
-                        "Coming soon in the next update."
-                    ]
-                },
-                players: {
-                    kicker: "Coming Soon",
-                    title: "Find Teammates",
-                    summary: "Coming soon — game-filtered teammate discovery will appear here.",
-                    points: [
-                        "Filter players by PES / eFootball, Call of Duty, PUBG, or other games.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                requests: {
-                    kicker: "Coming Soon",
-                    title: "Request to Play",
-                    summary: "Coming soon — sending and managing play requests is in development.",
-                    points: [
-                        "Send requests to players sharing your game.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                scrims: {
-                    kicker: "Coming Soon",
-                    title: "Small Community Scrims",
-                    summary: "Coming soon — lightweight community tournaments and scrims are coming soon.",
-                    points: [
-                        "Host small 1v1s, squad scrims, or mini-cups.",
-                        "Invite players you have connected with.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                profile: {
-                    kicker: "Coming Soon",
-                    title: "Profile & Games",
-                    summary: "Coming soon — editing your bio, avatar, and game list from the dashboard is coming soon.",
-                    points: [
-                        "Update your profile bio and avatar.",
-                        "Add or remove games you play.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                pes: {
-                    kicker: "PES / eFootball · Coming Soon",
-                    title: "PES / eFootball",
-                    summary: "Coming soon — PES / eFootball player matching and mini-cups are being built.",
-                    points: [
-                        "1v1 friendly matches and co-op sessions.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                cod: {
-                    kicker: "Call of Duty · Coming Soon",
-                    title: "Call of Duty",
-                    summary: "Coming soon — Call of Duty squad matching and scrims are being built.",
-                    points: [
-                        "Ranked queues, objective modes, and custom scrims.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                pubg: {
-                    kicker: "PUBG · Coming Soon",
-                    title: "PUBG",
-                    summary: "Coming soon — PUBG duo and squad matching is being built.",
-                    points: [
-                        "Duo partners, four-player squads, and small scrims.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                more: {
-                    kicker: "Additional Titles · Coming Soon",
-                    title: "More Games",
-                    summary: "Coming soon — connecting across additional games is in development.",
-                    points: [
-                        "Add extra titles to your player profile.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                step1: {
-                    kicker: "Step 01 · Coming Soon",
-                    title: "Create your player profile",
-                    summary: "Coming soon — full profile game selection tools are on the way.",
-                    points: [
-                        "Your account bio and avatar are displayed in the sidebar.",
-                        "Game selection controls coming soon."
-                    ]
-                },
-                step2: {
-                    kicker: "Step 02 · Coming Soon",
-                    title: "Browse players by game",
-                    summary: "Coming soon — browsing active players per game will launch soon.",
-                    points: [
-                        "View players grouped by game.",
-                        "Coming soon in the hub."
-                    ]
-                },
-                step3: {
-                    kicker: "Step 03 · Coming Soon",
-                    title: "Send a request and play",
-                    summary: "Coming soon — sending play requests and inviting players to scrims is coming soon.",
-                    points: [
-                        "Connect with teammates and host small tournaments.",
-                        "Coming soon in the hub."
-                    ]
-                }
+            var statusTopic = {
+                kicker: "Account Status",
+                title: "Player workspace",
+                summary: "Teammates, play requests, scrims and profile edits are live on this page. Requests, scrims and profile drafts stay on this device until the player endpoints are connected.",
+                points: [
+                    "Find teammates by game and player name.",
+                    "Queue play requests and track their status.",
+                    "Host small 1v1, duo, squad or mini-cup scrims.",
+                    "Save avatar and bio now, sync once the profile endpoint ships."
+                ]
             };
 
             var drawer = document.getElementById("info-drawer");
@@ -1093,21 +1711,20 @@
             var drawerSummary = document.getElementById("drawer-summary");
             var drawerPoints = document.getElementById("drawer-points");
 
-            function renderSoonTopic(key) {
-                var data = soonTopics[key] || soonTopics.hub;
-                drawerKicker.textContent = data.kicker;
-                drawerTitle.textContent = data.title;
-                drawerSummary.textContent = data.summary;
+            function renderStatus() {
+                drawerKicker.textContent = statusTopic.kicker;
+                drawerTitle.textContent = statusTopic.title;
+                drawerSummary.textContent = statusTopic.summary;
                 drawerPoints.innerHTML = "";
-                data.points.forEach(function (item) {
+                statusTopic.points.forEach(function (item) {
                     var li = document.createElement("li");
                     li.textContent = item;
                     drawerPoints.appendChild(li);
                 });
             }
 
-            function openDrawer(key) {
-                renderSoonTopic(key || "hub");
+            function openDrawer() {
+                renderStatus();
                 drawer.style.transform = "";
                 drawer.removeAttribute("hidden");
                 backdrop.removeAttribute("hidden");
@@ -1129,20 +1746,8 @@
                 }, 260);
             }
 
-            document.querySelectorAll("[data-soon-key]").forEach(function (el) {
-                el.addEventListener("click", function () {
-                    if (el.classList.contains("side-link")) {
-                        document.querySelectorAll(".side-link").forEach(function (btn) {
-                            btn.classList.remove("is-active");
-                        });
-                        el.classList.add("is-active");
-                    }
-                    openDrawer(el.getAttribute("data-soon-key"));
-                });
-            });
-
-            openHeaderBtn.addEventListener("click", function () { openDrawer("hub"); });
-            openSidebarBtn.addEventListener("click", function () { openDrawer("hub"); });
+            openHeaderBtn.addEventListener("click", openDrawer);
+            openSidebarBtn.addEventListener("click", openDrawer);
             closeBtn.addEventListener("click", closeDrawer);
             doneBtn.addEventListener("click", closeDrawer);
             backdrop.addEventListener("click", closeDrawer);
