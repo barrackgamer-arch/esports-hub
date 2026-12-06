@@ -1,0 +1,9 @@
+{
+  "build": {
+    "env": {
+      "DJANGO_SETTINGS_MODULE": "pr_nova.settings",
+      "PYTHONUNBUFFERED": "1"
+    }
+  },
+  "buildCommand": "python manage.py collectstatic --noinput"
+}
