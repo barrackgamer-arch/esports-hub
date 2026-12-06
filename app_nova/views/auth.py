@@ -29,6 +29,11 @@ from django.shortcuts import render
 
 from app_nova.models import Profile
 
+# -------------------------------------------
+from _logger import get_logger
+
+log = get_logger(__name__)
+# -------------------------------------------
 
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
 
@@ -52,6 +57,7 @@ def register_view(request):
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
+        log.error(f"register_view:: Invalid JSON Data {request.body}")
         return JsonResponse({'error': 'Invalid JSON Data! Contact Support ASAP.'}, status=400)
 
     first_name = (data.get('firstName') or '').strip()
@@ -95,6 +101,9 @@ def register_view(request):
             {'error': 'Username must be between 3 and 20 characters'}, status=400
         )
 
+    if User.objects.filter(username__iexact=username).exists():
+        return JsonResponse({'error': 'This username is already taken.'}, status=400)
+
     if not (4 <= len(password) <= 30):
         return JsonResponse(
             {'error': 'Password must be 4 to 30 characters long!'}, status=400
@@ -116,6 +125,7 @@ def register_view(request):
                 bio="Hey there! I am a member of Esport.",
             )
     except Exception:
+        log.error(f"register_view:: Registration failed for {email_addr} - {username}")
         return JsonResponse({'status': False, 'error': 'Registration failed, please try again.'}, status=500)
 
     return JsonResponse({'status': True, 'message': 'User registered successfully', 'redirect_url': '/u/dashboard'}, status=201)
@@ -136,6 +146,7 @@ def login_view(request):
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
+        log.error(f"login_view:: Invalid JSON Data {request.body}")
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
     raw_next = (request.GET.get("next") or data.get("next") or "").strip()

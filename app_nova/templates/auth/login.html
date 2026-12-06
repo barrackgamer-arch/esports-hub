@@ -769,10 +769,13 @@ Made with Gemini Flash Pro
             form.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 messageEl.textContent = "";
+                const params = new URLSearchParams(window.location.search);
+                const nextPage = params.get('next') || '';
 
                 var payload = {
                     email: document.getElementById("email").value,
-                    password: document.getElementById("password").value
+                    password: document.getElementById("password").value,
+                    next: nextPage,
                 };
 
                 setSubmitting(true);

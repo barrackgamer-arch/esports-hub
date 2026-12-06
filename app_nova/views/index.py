@@ -1,12 +1,17 @@
-from django.shortcuts import render, redirect
-from datetime import datetime
-from django.contrib.auth.decorators import login_required
 from app_nova.models import Profile
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+
+
+# -------------------------------------------
+from _logger import get_logger
+
+log = get_logger(__name__)
+# -------------------------------------------
 
 
 def index_home(request):
-    now_ = datetime.now()
-    return render(request, 'index.html', context={'now': now_})
+    return render(request, 'index.html')
 
 
 @login_required(login_url='/login/')
