@@ -20,7 +20,7 @@ from django.urls import path, include
 # -------------------------------------------------------
 # Mother app, carries  general pages & logics like dash
 # auth, terms, privacy...
-from app_nova.views import index, auth
+from app_nova.views import index, auth, supabase_api
 # -------------------------------------
 
 urlpatterns = [
@@ -34,6 +34,14 @@ urlpatterns += [
     path("api/register/", auth.register_view, name="register_view"),
     path("api/login/", auth.login_view, name="login_view"),
     path("api/logout/", auth.logout_view, name="logout_view"),
+]
+
+# -------------------------------------------------------
+# Supabase bridge: public config and the row level secure proxy
+urlpatterns += [
+    path("api/sb/config/", supabase_api.config_view, name="sb_config"),
+    path("api/sb/session/", supabase_api.session_view, name="sb_session"),
+    path("api/sb/", supabase_api.request_view, name="sb_request"),
 ]
 
 urlpatterns += [

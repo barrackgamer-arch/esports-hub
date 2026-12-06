@@ -27,7 +27,10 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.shortcuts import render
 
+from supabase_auth.errors import AuthApiError
+
 from app_nova.models import Profile
+from app_nova.supabase_client import SupabaseNotConfigured, service_client
 
 
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
@@ -199,6 +202,44 @@ def logout_view(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     auth_logout(request)
     return JsonResponse({'message': 'Logged out', 'redirect_url': '/login/'}, status=200)
+
+
+# ---------------------------------------------------------------------------
+# SUPABASE SESSION
+# --------------------------------
+def supabase_session(email, password):
+    """
+    Sign the player in against Supabase Auth and return its tokens.
+
+    The hub account still lives in Django; this only proves the player owns
+    the email, and the token is what Supabase uses to apply its row level
+    security policies.
+    """
+    if not email or not password:
+        return {'ok': False, 'error': 'Email and password are required'}
+
+    try:
+        session = service_client().auth.sign_in_with_password(
+            {'email': email, 'password': password}
+        )
+    except SupabaseNotConfigured:
+        return {'ok': False, 'error': 'Supabase is not configured'}
+    except AuthApiError as error:
+        return {'ok': False, 'error': str(getattr(error, 'message', None) or 'Invalid credentials')}
+    except Exception:
+        return {'ok': False, 'error': 'Could not reach Supabase, try again.'}
+
+    auth = getattr(session, 'session', session)
+    access_token = getattr(auth, 'access_token', None)
+    if not access_token:
+        return {'ok': False, 'error': 'Invalid credentials'}
+
+    return {
+        'ok': True,
+        'access_token': access_token,
+        'refresh_token': getattr(auth, 'refresh_token', None),
+        'expires_in': getattr(session, 'expires_in', None),
+    }
 
 
 # ---------------------------------------------------------------------------

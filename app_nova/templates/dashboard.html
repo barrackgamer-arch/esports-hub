@@ -882,8 +882,8 @@
                 <div class="recap-head">
                     <span class="section-kicker">Player Space</span>
                     <h2>Your games in motion</h2>
-                    <p class="muted">Filters, requests and scrims work now and stay on this device until the live
-                        player endpoints are connected.</p>
+                    <p class="muted">Filters, requests and scrims work now. With a Supabase session they are stored
+                        in your project; otherwise they stay on this device.</p>
                 </div>
 
                 <div class="space-tabs" role="tablist" aria-label="Player workspace">
@@ -1135,6 +1135,7 @@
 
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
+    <script src="/static/js/hub-data.js"></script>
     <script>
         (function () {
             var root = document.documentElement;
@@ -1256,7 +1257,8 @@
 
             // ---------------------------------------------------------------
             // Player workspace: teammates, requests, scrims and profile edits.
-            // Everything writes locally until the matching API endpoints exist.
+            // Supabase stores these when a session exists; without one the page
+            // keeps writing to local storage so it still works offline.
             // ---------------------------------------------------------------
             var SPACE_KEYS = { requests: "eh.requests.v1", scrims: "eh.scrims.v1", profile: "eh.profile.v1" };
             var GAME_LABELS = { pes: "PES / eFootball", cod: "Call of Duty", pubg: "PUBG", more: "Other titles" };
@@ -1319,14 +1321,13 @@
                 if (!list) return;
 
                 var term = (query || "").trim().toLowerCase();
-                var rows = teammateCache.filter(function (player) {
-                    var gameMatch = game === "all" || player.game === game;
-                    var nameMatch = !term || (player.username || "").toLowerCase().indexOf(term) !== -1;
-                    return gameMatch && nameMatch;
-                });
 
                 list.innerHTML = "";
-                rows.forEach(function (player) {
+                teammateCache.forEach(function (player) {
+                    var gameMatch = game === "all" || player.game === game;
+                    var nameMatch = !term || (player.username || "").toLowerCase().indexOf(term) !== -1;
+                    if (!gameMatch || !nameMatch) return;
+
                     var item = document.createElement("div");
                     item.className = "space-item";
 
@@ -1346,31 +1347,35 @@
                     list.appendChild(item);
                 });
 
+                var shown = list.children.length;
                 if (count) {
-                    count.textContent = rows.length + (rows.length === 1 ? " player" : " players");
+                    count.textContent = shown + (shown === 1 ? " player" : " players");
                 }
                 if (teammateEmpty) {
-                    teammateEmpty.hidden = rows.length > 0;
+                    teammateEmpty.hidden = shown > 0;
                 }
             }
 
-            // Player discovery: the endpoint is optional, so a failure leaves the empty state.
-            fetch("/api/u/players/", { headers: { "Accept": "application/json" }, credentials: "include" })
-                .then(function (response) {
-                    if (!response.ok) return null;
-                    return response.json();
-                })
-                .then(function (payload) {
-                    if (!payload) return;
-                    var rows = Array.isArray(payload) ? payload : (payload.players || []);
-                    teammateCache = rows.map(function (row) {
-                        return { username: row.username || row.name, game: row.game || "more" };
+            // Player discovery. Supabase is used when the project is reachable
+            // and the player holds a session, otherwise the list stays empty.
+            function loadTeammates() {
+                if (!window.HubData || !window.HubData.isSignedIn()) {
+                    renderTeammates("all", "");
+                    return;
+                }
+
+                window.HubData.select("players", {}, "username,game")
+                    .then(function (result) {
+                        var rows = (result && result.data) || [];
+                        teammateCache = rows.map(function (row) {
+                            return { username: row.username, game: row.game || "more" };
+                        });
+                        renderTeammates("all", "");
+                    })
+                    .catch(function () {
+                        renderTeammates("all", "");
                     });
-                    renderTeammates("all", "");
-                })
-                .catch(function () {
-                    renderTeammates("all", "");
-                });
+            }
 
             document.querySelectorAll("[data-filter-game]").forEach(function (chip) {
                 chip.addEventListener("click", function () {
@@ -1390,63 +1395,114 @@
             var requestForm = document.getElementById("request-form");
             var requestList = document.getElementById("request-list");
             var requestEmpty = document.getElementById("request-empty");
+            var remoteRequests = null;
+
+            function remoteReady() {
+                return window.HubData && window.HubData.configured && window.HubData.isSignedIn();
+            }
+
+            function shortDate(value) {
+                if (!value) return "";
+                var date = new Date(value);
+                if (isNaN(date.getTime())) return "";
+                return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+            }
+
+            function requestRow(row) {
+                var item = document.createElement("div");
+                item.className = "space-item";
+
+                var top = document.createElement("div");
+                top.className = "space-item-top";
+
+                var title = document.createElement("h4");
+                title.textContent = row.player;
+                top.appendChild(title);
+
+                var tag = document.createElement("span");
+                tag.className = "space-tag";
+                tag.textContent = row.status || "queued";
+                top.appendChild(tag);
+                item.appendChild(top);
+
+                if (row.note) {
+                    var note = document.createElement("p");
+                    note.textContent = row.note;
+                    item.appendChild(note);
+                }
+
+                var meta = document.createElement("p");
+                meta.className = "space-count";
+                meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " +
+                    (row.when || row.created_at || row.created || "");
+                item.appendChild(meta);
+
+                var actions = document.createElement("div");
+                actions.className = "space-item-actions";
+                var cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.className = "btn btn-glass btn-pill btn-md";
+                cancel.textContent = "Cancel";
+                cancel.addEventListener("click", function () {
+                    if (remoteRequests) {
+                        window.HubData.remove("play_requests", { id: row.id }).then(function () {
+                            loadRequests();
+                            showToast("Request removed", "The queued request is no longer listed.", "success");
+                        });
+                        return;
+                    }
+
+                    var next = readStore(SPACE_KEYS.requests).filter(function (entry) {
+                        return entry.id !== row.id;
+                    });
+                    writeStore(SPACE_KEYS.requests, next);
+                    renderRequests();
+                    showToast("Request removed", "The queued request is no longer listed.", "success");
+                });
+                actions.appendChild(cancel);
+                item.appendChild(actions);
+
+                return item;
+            }
 
             function renderRequests() {
                 if (!requestList) return;
-                var rows = readStore(SPACE_KEYS.requests);
+                var rows = remoteRequests || readStore(SPACE_KEYS.requests);
                 requestList.innerHTML = "";
-
                 rows.forEach(function (row) {
-                    var item = document.createElement("div");
-                    item.className = "space-item";
-
-                    var top = document.createElement("div");
-                    top.className = "space-item-top";
-
-                    var title = document.createElement("h4");
-                    title.textContent = row.player;
-                    top.appendChild(title);
-
-                    var tag = document.createElement("span");
-                    tag.className = "space-tag";
-                    tag.textContent = row.status || "queued";
-                    top.appendChild(tag);
-                    item.appendChild(top);
-
-                    if (row.note) {
-                        var note = document.createElement("p");
-                        note.textContent = row.note;
-                        item.appendChild(note);
-                    }
-
-                    var meta = document.createElement("p");
-                    meta.className = "space-count";
-                    meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.created;
-                    item.appendChild(meta);
-
-                    var actions = document.createElement("div");
-                    actions.className = "space-item-actions";
-                    var cancel = document.createElement("button");
-                    cancel.type = "button";
-                    cancel.className = "btn btn-glass btn-pill btn-md";
-                    cancel.textContent = "Cancel";
-                    cancel.addEventListener("click", function () {
-                        var next = readStore(SPACE_KEYS.requests).filter(function (entry) {
-                            return entry.id !== row.id;
-                        });
-                        writeStore(SPACE_KEYS.requests, next);
-                        renderRequests();
-                        showToast("Request removed", "The queued request is no longer listed.", "success");
-                    });
-                    actions.appendChild(cancel);
-                    item.appendChild(actions);
-
-                    requestList.appendChild(item);
+                    requestList.appendChild(requestRow(row));
                 });
 
                 if (requestEmpty) {
                     requestEmpty.hidden = rows.length > 0;
                 }
+            }
+
+            function loadRequests() {
+                if (!remoteReady()) {
+                    remoteRequests = null;
+                    renderRequests();
+                    return;
+                }
+
+                window.HubData.select("play_requests", {}, "id,game,player,note,status,created_at")
+                    .then(function (result) {
+                        if (!result || !result.data) {
+                            remoteRequests = null;
+                        } else {
+                            remoteRequests = result.data.map(function (row) {
+                                return {
+                                    id: row.id,
+                                    game: row.game,
+                                    player: row.player,
+                                    note: row.note,
+                                    status: row.status,
+                                    created_at: shortDate(row.created_at)
+                                };
+                            });
+                        }
+                        renderRequests();
+                    });
             }
 
             if (requestForm) {
@@ -1455,15 +1511,30 @@
                     var player = document.getElementById("request-player").value.trim();
                     if (!player) return;
 
-                    var rows = readStore(SPACE_KEYS.requests);
-                    rows.unshift({
-                        id: "req-" + Date.now(),
+                    var entry = {
                         game: document.getElementById("request-game").value,
                         player: player,
                         note: document.getElementById("request-note").value.trim(),
-                        status: "queued",
-                        created: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
-                    });
+                        status: "queued"
+                    };
+
+                    if (remoteReady()) {
+                        window.HubData.insert("play_requests", entry).then(function (result) {
+                            if (result && result.data) {
+                                requestForm.reset();
+                                loadRequests();
+                                showToast("Request queued", "Saved to your Supabase play requests.", "success");
+                                return;
+                            }
+                            showToast("Not saved", (result && result.error) || "Supabase rejected the request.", "error");
+                        });
+                        return;
+                    }
+
+                    var rows = readStore(SPACE_KEYS.requests);
+                    entry.id = "req-" + Date.now();
+                    entry.created = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+                    rows.unshift(entry);
                     writeStore(SPACE_KEYS.requests, rows);
                     requestForm.reset();
                     renderRequests();
@@ -1475,58 +1546,97 @@
             var scrimForm = document.getElementById("scrim-form");
             var scrimList = document.getElementById("scrim-list");
             var scrimEmpty = document.getElementById("scrim-empty");
+            var remoteScrims = null;
+
+            function scrimRow(row) {
+                var item = document.createElement("div");
+                item.className = "space-item";
+
+                var top = document.createElement("div");
+                top.className = "space-item-top";
+
+                var title = document.createElement("h4");
+                title.textContent = row.title;
+                top.appendChild(title);
+
+                var tag = document.createElement("span");
+                tag.className = "space-tag";
+                tag.textContent = row.format;
+                top.appendChild(tag);
+                item.appendChild(top);
+
+                var meta = document.createElement("p");
+                meta.className = "space-count";
+                meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.slots + " slots · " +
+                    (row.when || "time TBD");
+                item.appendChild(meta);
+
+                var actions = document.createElement("div");
+                actions.className = "space-item-actions";
+                var remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "btn btn-glass btn-pill btn-md";
+                remove.textContent = "Close scrim";
+                remove.addEventListener("click", function () {
+                    if (remoteScrims) {
+                        window.HubData.remove("scrims", { id: row.id }).then(function () {
+                            loadScrims();
+                            showToast("Scrim closed", "It has been removed from your list.", "success");
+                        });
+                        return;
+                    }
+
+                    var next = readStore(SPACE_KEYS.scrims).filter(function (entry) {
+                        return entry.id !== row.id;
+                    });
+                    writeStore(SPACE_KEYS.scrims, next);
+                    renderScrims();
+                    showToast("Scrim closed", "It has been removed from your list.", "success");
+                });
+                actions.appendChild(remove);
+                item.appendChild(actions);
+
+                return item;
+            }
 
             function renderScrims() {
                 if (!scrimList) return;
-                var rows = readStore(SPACE_KEYS.scrims);
+                var rows = remoteScrims || readStore(SPACE_KEYS.scrims);
                 scrimList.innerHTML = "";
-
                 rows.forEach(function (row) {
-                    var item = document.createElement("div");
-                    item.className = "space-item";
-
-                    var top = document.createElement("div");
-                    top.className = "space-item-top";
-
-                    var title = document.createElement("h4");
-                    title.textContent = row.title;
-                    top.appendChild(title);
-
-                    var tag = document.createElement("span");
-                    tag.className = "space-tag";
-                    tag.textContent = row.format;
-                    top.appendChild(tag);
-                    item.appendChild(top);
-
-                    var meta = document.createElement("p");
-                    meta.className = "space-count";
-                    meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.slots + " slots · " +
-                        (row.when || "time TBD");
-                    item.appendChild(meta);
-
-                    var actions = document.createElement("div");
-                    actions.className = "space-item-actions";
-                    var remove = document.createElement("button");
-                    remove.type = "button";
-                    remove.className = "btn btn-glass btn-pill btn-md";
-                    remove.textContent = "Close scrim";
-                    remove.addEventListener("click", function () {
-                        var next = readStore(SPACE_KEYS.scrims).filter(function (entry) {
-                            return entry.id !== row.id;
-                        });
-                        writeStore(SPACE_KEYS.scrims, next);
-                        renderScrims();
-                        showToast("Scrim closed", "It has been removed from your list.", "success");
-                    });
-                    actions.appendChild(remove);
-                    item.appendChild(actions);
-
-                    scrimList.appendChild(item);
+                    scrimList.appendChild(scrimRow(row));
                 });
 
                 if (scrimEmpty) {
                     scrimEmpty.hidden = rows.length > 0;
                 }
+            }
+
+            function loadScrims() {
+                if (!remoteReady()) {
+                    remoteScrims = null;
+                    renderScrims();
+                    return;
+                }
+
+                window.HubData.select("scrims", {}, "id,title,game,format,slots,starts_at,created_at")
+                    .then(function (result) {
+                        if (!result || !result.data) {
+                            remoteScrims = null;
+                        } else {
+                            remoteScrims = result.data.map(function (row) {
+                                return {
+                                    id: row.id,
+                                    title: row.title,
+                                    game: row.game,
+                                    format: row.format,
+                                    slots: row.slots,
+                                    when: row.starts_at
+                                };
+                            });
+                        }
+                        renderScrims();
+                    });
             }
 
             if (scrimForm) {
@@ -1535,14 +1645,36 @@
                     var title = document.getElementById("scrim-title").value.trim();
                     if (!title) return;
 
-                    var rows = readStore(SPACE_KEYS.scrims);
-                    rows.unshift({
-                        id: "scrim-" + Date.now(),
+                    var entry = {
                         title: title,
                         game: document.getElementById("scrim-game").value,
                         format: document.getElementById("scrim-format").value,
-                        slots: document.getElementById("scrim-slots").value || "4",
-                        when: document.getElementById("scrim-when").value.trim()
+                        slots: parseInt(document.getElementById("scrim-slots").value, 10) || 4,
+                        starts_at: document.getElementById("scrim-when").value.trim()
+                    };
+
+                    if (remoteReady()) {
+                        window.HubData.insert("scrims", entry).then(function (result) {
+                            if (result && result.data) {
+                                scrimForm.reset();
+                                document.getElementById("scrim-slots").value = "4";
+                                loadScrims();
+                                showToast("Scrim created", "Saved to your Supabase scrims.", "success");
+                                return;
+                            }
+                            showToast("Not saved", (result && result.error) || "Supabase rejected the scrim.", "error");
+                        });
+                        return;
+                    }
+
+                    var rows = readStore(SPACE_KEYS.scrims);
+                    rows.unshift({
+                        id: "scrim-" + Date.now(),
+                        title: entry.title,
+                        game: entry.game,
+                        format: entry.format,
+                        slots: String(entry.slots),
+                        when: entry.starts_at
                     });
                     writeStore(SPACE_KEYS.scrims, rows);
                     scrimForm.reset();
@@ -1627,7 +1759,9 @@
 
             renderRequests();
             renderScrims();
-            renderTeammates("all", "");
+            loadTeammates();
+            loadRequests();
+            loadScrims();
 
             // Toast helper with dedicated .toast-title and .toast-msg elements
             var toastRegion = document.getElementById("toast-region");
@@ -1689,12 +1823,12 @@
             var statusTopic = {
                 kicker: "Account Status",
                 title: "Player workspace",
-                summary: "Teammates, play requests, scrims and profile edits are live on this page. Requests, scrims and profile drafts stay on this device until the player endpoints are connected.",
+                summary: "Teammates, play requests, scrims and profile edits are live on this page. With a Supabase session they are stored in your project; otherwise they stay on this device.",
                 points: [
                     "Find teammates by game and player name.",
-                    "Queue play requests and track their status.",
-                    "Host small 1v1, duo, squad or mini-cup scrims.",
-                    "Save avatar and bio now, sync once the profile endpoint ships."
+                    "Queue play requests and track where each one stands.",
+                    "Host a 1v1, duo, squad or mini-cup scrim.",
+                    "Keep your avatar and bio current for other players."
                 ]
             };
 

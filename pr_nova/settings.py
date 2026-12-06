@@ -151,6 +151,17 @@ STORAGES = {
 }
 
 
+# ---------------------------------------------------------------
+# Supabase
+# The anon key is public and goes to the browser; the service key
+# stays on the server. Leave them empty to run without Supabase.
+# ---------------------------------------------------------------
+SUPABASE_URL = config("SUPABASE_URL", default="")
+SUPABASE_ANON_KEY = config("SUPABASE_ANON_KEY", default="")
+SUPABASE_SERVICE_KEY = config("SUPABASE_SERVICE_KEY", default="")
+# ---------------------------------------------------------------
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
