@@ -47,6 +47,13 @@
             .sidebar {
                 position: sticky;
                 top: 5.5rem;
+                min-height: calc(100vh - 8rem);
+            }
+
+            /* Let the link list absorb the slack so the panel button sits on
+               the rail's bottom edge instead of leaving it half finished. */
+            .side-nav {
+                flex: 1;
             }
         }
 
@@ -798,8 +805,8 @@
             <section class="glass-card dash-banner">
                 <div>
                     <span class="chip glass">Player Hub</span>
-                    <h1>Dashboard</h1>
-                    <p>Welcome, <strong>{{ user.username }}</strong> · Email: <span>{{ user.email }}</span></p>
+                    <h1>Welcome back, {{ user.username }}</h1>
+                    <p>Pick a game space, line up teammates or run a small scrim.</p>
                     <p id="message"></p>
                 </div>
                 <div>
@@ -887,8 +894,8 @@
                 <div class="recap-head">
                     <span class="section-kicker">Player Space</span>
                     <h2>Your games in motion</h2>
-                    <p class="muted">Filters, requests and scrims work now. With a Supabase session they are stored
-                        in your project; otherwise they stay on this device.</p>
+                    <p class="muted">Filter by game, send play requests and set up small scrims. Requests
+                        and scrims are kept on your account when you are signed in.</p>
                 </div>
 
                 <div class="space-tabs" role="tablist" aria-label="Player workspace">
@@ -1554,10 +1561,10 @@
                             if (result && result.data) {
                                 requestForm.reset();
                                 loadRequests();
-                                showToast("Request queued", "Saved to your Supabase play requests.", "success");
+                                showToast("Request queued", "Saved to your play requests.", "success");
                                 return;
                             }
-                            showToast("Not saved", (result && result.error) || "Supabase rejected the request.", "error");
+                            showToast("Not saved", (result && result.error) || "The request could not be saved.", "error");
                         });
                         return;
                     }
@@ -1690,10 +1697,10 @@
                                 scrimForm.reset();
                                 document.getElementById("scrim-slots").value = "4";
                                 loadScrims();
-                                showToast("Scrim created", "Saved to your Supabase scrims.", "success");
+                                showToast("Scrim created", "Saved to your scrims.", "success");
                                 return;
                             }
-                            showToast("Not saved", (result && result.error) || "Supabase rejected the scrim.", "error");
+                            showToast("Not saved", (result && result.error) || "The scrim could not be saved.", "error");
                         });
                         return;
                     }
@@ -1959,7 +1966,7 @@
             var statusTopic = {
                 kicker: "Account Status",
                 title: "Player workspace",
-                summary: "Teammates, play requests, scrims and profile edits are live on this page. With a Supabase session they are stored in your project; otherwise they stay on this device.",
+                summary: "Teammates, play requests, scrims and profile edits all live on this page. Anything you save is tied to your account while you are signed in.",
                 points: [
                     "Find teammates by game and player name.",
                     "Queue play requests and track where each one stands.",
