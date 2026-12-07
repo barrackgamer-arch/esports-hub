@@ -23,6 +23,10 @@ from app_nova.supabase_client import (
 )
 from app_nova.views.auth import supabase_session
 
+# Only the tables the workspace uses. Anything else is refused before the
+# token is spent, so a mistyped table name fails fast and loudly.
+ALLOWED_TABLES = frozenset({"play_requests", "scrims", "players"})
+
 
 def _body(request):
     try:
@@ -112,6 +116,8 @@ def request_view(request):
     action = (payload.get("action") or "select").strip()
     if not table:
         return JsonResponse({"error": "Missing table"}, status=400)
+    if table not in ALLOWED_TABLES:
+        return JsonResponse({"error": "Unknown table: %s" % table}, status=400)
 
     try:
         client = auth_client(token)
