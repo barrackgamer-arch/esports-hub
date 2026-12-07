@@ -13,7 +13,11 @@ local database and the dashboard falls back to on-device storage.
 """
 
 from django.conf import settings
-from supabase import Client, create_client
+
+try:
+    from supabase import create_client
+except ImportError:  # the package is optional in slim deployments
+    create_client = None
 
 
 class SupabaseNotConfigured(RuntimeError):
@@ -21,6 +25,8 @@ class SupabaseNotConfigured(RuntimeError):
 
 
 def is_configured():
+    if create_client is None:
+        return False
     return bool(settings.SUPABASE_URL and settings.SUPABASE_ANON_KEY)
 
 

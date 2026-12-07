@@ -742,11 +742,16 @@
                         {% if profile.avatar %}
                         <img src="{{ profile.avatar }}" alt="{{ user.username }} avatar" id="avatar-image">
                         {% else %}
-                        <span id="avatar-initials">{{ user.username|slice:":2"|upper }}</span>
+                        <span id="avatar-initials">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% if not user.first_name and not user.last_name %}{{ user.username|slice:":2"|upper }}{% endif %}</span>
                         {% endif %}
                     </div>
                     <div class="profile-meta">
                         <div class="profile-username" id="profile-username">{{ user.username }}</div>
+                        {% if user.first_name or user.last_name %}
+                        <div class="profile-full-name" id="profile-full-name">{{ user.first_name }} {{ user.last_name }}</div>
+                        {% else %}
+                        <div class="profile-full-name" id="profile-full-name" hidden></div>
+                        {% endif %}
                         <div class="profile-email" id="profile-email">{{ user.email }}</div>
                     </div>
                 </div>
@@ -812,7 +817,7 @@
                 </div>
 
                 <div class="recap-games-grid">
-                    <button type="button" class="recap-game-card" data-game-space="pes">
+                    <button type="button" class="recap-game-card" data-game-space="PES">
                         <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTz5m7DKU_63iSkeL5_sABlV9zsAf0rMgvPNxvrYhM0R4n1iEjwun9vJuAzrRPgEwD-Yg5CG8s109CiR7c"
                             alt="Stadium pitch under floodlights" class="recap-img">
                         <div class="recap-scrim"></div>
@@ -828,7 +833,7 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-game-space="cod">
+                    <button type="button" class="recap-game-card" data-game-space="COD">
                         <img src="https://cdn.oneesports.gg/wp-content/uploads/2023/11/X8-VR-site-1024x576.jpg"
                             alt="Tactical shooter combat arena" class="recap-img">
                         <div class="recap-scrim"></div>
@@ -844,7 +849,7 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-game-space="pubg">
+                    <button type="button" class="recap-game-card" data-game-space="PUBG">
                         <img src="https://i.redd.it/l3kchpabp65h1.jpg" alt="Sunset island terrain for squad drops"
                             class="recap-img">
                         <div class="recap-scrim"></div>
@@ -860,7 +865,7 @@
                         </div>
                     </button>
 
-                    <button type="button" class="recap-game-card" data-game-space="more">
+                    <button type="button" class="recap-game-card" data-game-space="OTHER">
                         <img src="https://traxion.gg/wp-content/uploads/2024/11/Rocket-League-Season-17-Neo-Tokyo-Arcade-arena-1024x576.jpg"
                             alt="Neon stadium arena at night" class="recap-img">
                         <div class="recap-scrim"></div>
@@ -902,10 +907,10 @@
                         <div class="space-toolbar" id="teammate-filters">
                             <button type="button" class="space-chip is-active" data-filter-game="all">All
                                 games</button>
-                            <button type="button" class="space-chip" data-filter-game="pes">PES / eFootball</button>
-                            <button type="button" class="space-chip" data-filter-game="cod">Call of Duty</button>
-                            <button type="button" class="space-chip" data-filter-game="pubg">PUBG</button>
-                            <button type="button" class="space-chip" data-filter-game="more">Other titles</button>
+                            <button type="button" class="space-chip" data-filter-game="PES">PES / eFootball</button>
+                            <button type="button" class="space-chip" data-filter-game="COD">Call of Duty</button>
+                            <button type="button" class="space-chip" data-filter-game="PUBG">PUBG</button>
+                            <button type="button" class="space-chip" data-filter-game="OTHER">Other titles</button>
                         </div>
 
                         <div class="space-toolbar" style="margin-top: 0.8rem;">
@@ -929,10 +934,10 @@
                             <div class="space-field">
                                 <label for="request-game">Game</label>
                                 <select id="request-game" class="space-select">
-                                    <option value="pes">PES / eFootball</option>
-                                    <option value="cod">Call of Duty</option>
-                                    <option value="pubg">PUBG</option>
-                                    <option value="more">Other titles</option>
+                                    <option value="PES">PES / eFootball</option>
+                                    <option value="COD">Call of Duty</option>
+                                    <option value="PUBG">PUBG</option>
+                                    <option value="OTHER">Other titles</option>
                                 </select>
                             </div>
                             <div class="space-field">
@@ -970,10 +975,10 @@
                             <div class="space-field">
                                 <label for="scrim-game">Game</label>
                                 <select id="scrim-game" class="space-select">
-                                    <option value="pes">PES / eFootball</option>
-                                    <option value="cod">Call of Duty</option>
-                                    <option value="pubg">PUBG</option>
-                                    <option value="more">Other titles</option>
+                                    <option value="PES">PES / eFootball</option>
+                                    <option value="COD">Call of Duty</option>
+                                    <option value="PUBG">PUBG</option>
+                                    <option value="OTHER">Other titles</option>
                                 </select>
                             </div>
                             <div class="space-field">
@@ -1011,6 +1016,25 @@
 
                     <div class="space-panel" id="space-profile" role="tabpanel" aria-label="Edit profile" hidden>
                         <form class="space-form" id="profile-form">
+                            <div class="space-field">
+                                <label for="profile-first-name">First name</label>
+                                <input id="profile-first-name" class="space-input" type="text" minlength="3"
+                                    maxlength="30" required>
+                            </div>
+                            <div class="space-field">
+                                <label for="profile-last-name">Last name</label>
+                                <input id="profile-last-name" class="space-input" type="text" minlength="3"
+                                    maxlength="30" required>
+                            </div>
+                            <div class="space-field">
+                                <label for="profile-username">Username</label>
+                                <input id="profile-username" class="space-input" type="text" minlength="3"
+                                    maxlength="20" required>
+                            </div>
+                            <div class="space-field">
+                                <label for="profile-email">Email</label>
+                                <input id="profile-email" class="space-input" type="email" maxlength="50" required>
+                            </div>
                             <div class="space-field span-2">
                                 <label for="profile-avatar-url">Avatar URL</label>
                                 <input id="profile-avatar-url" class="space-input" type="url"
@@ -1023,7 +1047,9 @@
                             </div>
                             <div class="span-2 space-item-actions">
                                 <button type="submit" class="btn btn-primary btn-pill">Save profile</button>
-                                <span class="space-local-note" id="profile-hint">Profile endpoint pending</span>
+                                <button type="button" class="btn btn-glass btn-pill btn-md" id="profile-reset">Reset
+                                    avatar and bio</button>
+                                <span class="space-local-note" id="profile-hint">Loaded from your account</span>
                             </div>
                         </form>
                     </div>
@@ -1135,7 +1161,8 @@
 
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
-    <script src="/static/js/hub-data.js"></script>
+    <script src="/static/js/hub-games.js"></script>
+<script src="/static/js/hub-data.js"></script>
     <script>
         (function () {
             var root = document.documentElement;
@@ -1243,6 +1270,7 @@
                         if (data.username && usernameEl) usernameEl.textContent = data.username;
                         if (data.email && emailEl) emailEl.textContent = data.email;
                         if (data.bio && bioEl) bioEl.textContent = data.bio;
+                        else if (bioEl && !data.bio) bioEl.textContent = "No bio added yet.";
 
                         paintAvatar(data.avatar, data.username);
 
@@ -1261,7 +1289,10 @@
             // keeps writing to local storage so it still works offline.
             // ---------------------------------------------------------------
             var SPACE_KEYS = { requests: "eh.requests.v1", scrims: "eh.scrims.v1", profile: "eh.profile.v1" };
-            var GAME_LABELS = { pes: "PES / eFootball", cod: "Call of Duty", pubg: "PUBG", more: "Other titles" };
+
+            function gameLabel(key) {
+                return window.HubGames ? window.HubGames.label(key) : "Game";
+            }
 
             function readStore(key) {
                 try {
@@ -1340,7 +1371,7 @@
 
                     var tag = document.createElement("span");
                     tag.className = "space-tag";
-                    tag.textContent = GAME_LABELS[player.game] || "Game";
+                    tag.textContent = gameLabel(player.game);
                     top.appendChild(tag);
 
                     item.appendChild(top);
@@ -1368,7 +1399,7 @@
                     .then(function (result) {
                         var rows = (result && result.data) || [];
                         teammateCache = rows.map(function (row) {
-                            return { username: row.username, game: row.game || "more" };
+                            return { username: row.username, game: row.game || "OTHER" };
                         });
                         renderTeammates("all", "");
                     })
@@ -1433,7 +1464,7 @@
 
                 var meta = document.createElement("p");
                 meta.className = "space-count";
-                meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " +
+                meta.textContent = gameLabel(row.game) + " · " +
                     (row.when || row.created_at || row.created || "");
                 item.appendChild(meta);
 
@@ -1567,7 +1598,7 @@
 
                 var meta = document.createElement("p");
                 meta.className = "space-count";
-                meta.textContent = (GAME_LABELS[row.game] || "Game") + " · " + row.slots + " slots · " +
+                meta.textContent = gameLabel(row.game) + " · " + row.slots + " slots · " +
                     (row.when || "time TBD");
                 item.appendChild(meta);
 
@@ -1685,53 +1716,137 @@
             }
 
             // Profile editor ------------------------------------------------
+            // Fields and validation mirror app_nova/views/api.py on the
+            // backend branch: first and last name are required, 3-30 chars.
             var profileForm = document.getElementById("profile-form");
             var avatarInput = document.getElementById("profile-avatar-url");
             var bioInput = document.getElementById("profile-bio-input");
-            var currentBio = (document.getElementById("profile-bio") || {}).textContent || "";
-            var currentAvatar = document.querySelector("#profile-avatar img");
+            var firstInput = document.getElementById("profile-first-name");
+            var lastInput = document.getElementById("profile-last-name");
+            var userInput = document.getElementById("profile-username");
+            var emailInput = document.getElementById("profile-email");
+            var profileHint = document.getElementById("profile-hint");
+            var profileData = null;
+
+            function applyAvatar(url) {
+                var slot = document.getElementById("profile-avatar");
+                if (!slot) return;
+                slot.textContent = "";
+                if (url) {
+                    var image = document.createElement("img");
+                    image.src = url;
+                    image.alt = "Player avatar";
+                    image.id = "avatar-image";
+                    slot.appendChild(image);
+                    return;
+                }
+                var initials = document.createElement("span");
+                initials.id = "avatar-initials";
+                initials.textContent = (firstInput && firstInput.value ? firstInput.value.charAt(0) : "?") +
+                    (lastInput && lastInput.value ? lastInput.value.charAt(0) : "");
+                slot.appendChild(initials);
+            }
+
+            function fillProfile(data) {
+                profileData = data;
+                if (firstInput) firstInput.value = data.first_name || "";
+                if (lastInput) lastInput.value = data.last_name || "";
+                if (userInput) userInput.value = data.username || "";
+                if (emailInput) emailInput.value = data.email || "";
+                if (avatarInput) avatarInput.value = data.avatar || "";
+                if (bioInput) bioInput.value = data.bio || "";
+                applyAvatar(data.avatar);
+
+                var bioEl = document.getElementById("profile-bio");
+                if (bioEl) bioEl.textContent = (data.bio || "").trim() || "No bio added yet.";
+
+                var nameEl = document.getElementById("profile-full-name");
+                if (nameEl) {
+                    var full = ((data.first_name || "") + " " + (data.last_name || "")).trim();
+                    if (full) {
+                        nameEl.textContent = full;
+                        nameEl.hidden = false;
+                    }
+                }
+
+                if (profileHint) profileHint.textContent = "Loaded from your account";
+            }
+
+            function loadProfile() {
+                fetch("/api/u/profile/data", {
+                    headers: { "Accept": "application/json" },
+                    credentials: "include"
+                }).then(function (response) {
+                    return response.ok ? response.json() : null;
+                }).then(function (data) {
+                    if (data) fillProfile(data);
+                }).catch(function () {
+                    // The server rendered summary stays in place.
+                });
+            }
 
             if (profileForm) {
-                if (bioInput) bioInput.value = currentBio.trim() === "No bio added yet." ? "" : currentBio.trim();
-                if (avatarInput && currentAvatar) avatarInput.value = currentAvatar.getAttribute("src") || "";
-
                 profileForm.addEventListener("submit", function (event) {
                     event.preventDefault();
                     var payload = {
+                        firstName: firstInput ? firstInput.value.trim() : "",
+                        lastName: lastInput ? lastInput.value.trim() : "",
+                        username: userInput ? userInput.value.trim() : "",
+                        email: emailInput ? emailInput.value.trim() : "",
                         avatar: avatarInput ? avatarInput.value.trim() : "",
                         bio: bioInput ? bioInput.value.trim() : ""
                     };
 
-                    writeStore(SPACE_KEYS.profile, payload);
-
-                    var bioEl = document.getElementById("profile-bio");
-                    if (bioEl) bioEl.textContent = payload.bio || "No bio added yet.";
-
-                    if (payload.avatar) {
-                        var slot = document.getElementById("profile-avatar");
-                        if (slot) {
-                            slot.textContent = "";
-                            var image = document.createElement("img");
-                            image.src = payload.avatar;
-                            image.alt = "Player avatar";
-                            image.id = "avatar-image";
-                            slot.appendChild(image);
-                        }
+                    if (payload.firstName.length < 3 || payload.lastName.length < 3) {
+                        showToast("Check your name", "First and last name need at least 3 characters.", "error");
+                        return;
                     }
 
-                    fetch("/api/u/profile/update/", {
+                    fetch("/api/u/profile/update", {
                         method: "POST",
                         headers: { "Content-Type": "application/json", "Accept": "application/json" },
                         credentials: "include",
                         body: JSON.stringify(payload)
                     }).then(function (response) {
-                        if (response.ok) {
-                            showToast("Profile saved", "The server accepted your changes.", "success");
-                        } else {
-                            showToast("Saved on this device", "The profile update endpoint is not live yet.", "success");
+                        return response.json().catch(function () {
+                            return null;
+                        }).then(function (body) {
+                            return { ok: response.ok, body: body };
+                        });
+                    }).then(function (result) {
+                        if (!result || !result.ok) {
+                            var reason = (result && result.body && result.body.error) || "The server rejected the change.";
+                            showToast("Not saved", reason, "error");
+                            return;
                         }
+
+                        writeStore(SPACE_KEYS.profile, payload);
+                        applyAvatar(payload.avatar || (profileData && profileData.avatar) || "");
+                        var bioEl = document.getElementById("profile-bio");
+                        if (bioEl) bioEl.textContent = payload.bio || "No bio added yet.";
+                        var nameEl = document.getElementById("profile-full-name");
+                        if (nameEl) nameEl.textContent = (payload.firstName + " " + payload.lastName).trim();
+                        showToast("Profile saved", "Your account is up to date.", "success");
+                        loadProfile();
                     }).catch(function () {
-                        showToast("Saved on this device", "The profile update endpoint is not live yet.", "success");
+                        showToast("Not saved", "Could not reach the server.", "error");
+                    });
+                });
+            }
+
+            var profileReset = document.getElementById("profile-reset");
+            if (profileReset) {
+                profileReset.addEventListener("click", function () {
+                    fetch("/api/u/profile/reset", {
+                        method: "POST",
+                        headers: { "Accept": "application/json" },
+                        credentials: "include"
+                    }).then(function (response) {
+                        if (!response.ok) throw new Error("reset failed");
+                        showToast("Avatar and bio reset", "Your name and email are unchanged.", "success");
+                        loadProfile();
+                    }).catch(function () {
+                        showToast("Not reset", "Could not reach the server.", "error");
                     });
                 });
             }
@@ -1753,7 +1868,7 @@
                     var game = card.getAttribute("data-game-space");
                     openSpace("teammates");
                     setTeammateFilter(game);
-                    showToast(GAME_LABELS[game] || "Game", "Filtered to this game space.", "success");
+                    showToast(gameLabel(game), "Filtered to this game space.", "success");
                 });
             });
 

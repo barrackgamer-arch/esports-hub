@@ -2,7 +2,10 @@
   "build": {
     "env": {
       "DJANGO_SETTINGS_MODULE": "pr_nova.settings",
-      "PYTHONUNBUFFERED": "1"
+      "PYTHONUNBUFFERED": "1",
+      "SECRET_KEY": "build-only-placeholder-not-used-at-runtime",
+      "DEBUG": "False",
+      "DATABASE_URL": "sqlite:///db.sqlite3"
     }
   },
   "buildCommand": "python manage.py collectstatic --noinput"

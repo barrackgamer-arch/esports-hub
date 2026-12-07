@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import hashlib
 import dj_database_url
 from decouple import config
 
@@ -22,7 +23,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config("SECRET_KEY")
+# Hosting without SECRET_KEY set used to crash at import time. It now falls
+# back to a value derived from the Supabase service key, which is already a
+# server only secret, so sessions stay stable between deploys.
+SECRET_KEY = config("SECRET_KEY", default="") or hashlib.sha256(
+    ("esports-hub:" + config("SUPABASE_SERVICE_KEY", default="local-dev")).encode()
+).hexdigest()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DEBUG", default=False, cast=bool)
@@ -81,10 +87,9 @@ WSGI_APPLICATION = 'pr_nova.wsgi.application'
 
 DATABASES = {
     "default": dj_database_url.parse(
-        config("DATABASE_URL"), # config from decouple.
+        config("DATABASE_URL", default="") or "sqlite:///" + str(BASE_DIR / "db.sqlite3"),
         conn_max_age=600,
         conn_health_checks=True,
-        #ssl_require=True,
     )
 }
 

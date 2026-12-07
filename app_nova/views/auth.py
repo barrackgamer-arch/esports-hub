@@ -27,7 +27,12 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.shortcuts import render
 
-from supabase_auth.errors import AuthApiError
+try:
+    from supabase_auth.errors import AuthApiError
+except ImportError:  # optional dependency: without it no Supabase session is made
+
+    class AuthApiError(Exception):
+        """Placeholder so the import never breaks a slim deployment."""
 
 from app_nova.models import Profile
 from app_nova.supabase_client import SupabaseNotConfigured, service_client

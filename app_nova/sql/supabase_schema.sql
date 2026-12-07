@@ -38,7 +38,7 @@ create table if not exists public.players (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null unique default auth.uid() references auth.users (id) on delete cascade,
     username text not null check (char_length(username) between 1 and 20),
-    game text not null default 'more',
+    game text not null default 'OTHER',
     bio text,
     updated_at timestamptz not null default now()
 );

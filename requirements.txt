@@ -24,3 +24,43 @@ sqlparse==0.6.1
     # via django
 whitenoise==6.12.0
     # via -r requirements.in
+supabase==2.34.1
+    # via -r requirements.in
+supabase-auth==2.34.1
+    # via supabase
+supabase-functions==2.34.1
+    # via supabase
+postgrest==2.34.1
+    # via supabase
+storage3==2.34.1
+    # via supabase
+realtime==2.34.1
+    # via supabase
+httpx==0.28.1
+    # via supabase
+pydantic==2.14.4
+    # via supabase
+pydantic-core==2.50.5
+    # via pydantic
+annotated-types==0.8.0
+    # via pydantic
+typing-extensions==4.16.0
+    # via pydantic, supabase
+anyio==4.16.0
+    # via httpx
+certifi==2026.11.20
+    # via httpx
+httpcore==1.0.9
+    # via httpx
+h11==0.16.0
+    # via httpcore
+idna==3.21
+    # via anyio, httpx
+deprecation==2.1.0
+    # via supabase
+packaging==26.4
+    # via deprecation
+pyjwt==2.15.1
+    # via supabase-auth
+websockets==15.0.1
+    # via realtime
