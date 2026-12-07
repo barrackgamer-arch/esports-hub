@@ -42,7 +42,7 @@ urlpatterns += [
 
 urlpatterns += [
     path('', index.index_home, name='index_home'),
-    path("profile/", index.profile, name="profile"),
+    path("u/profile/", index.profile, name="profile"),
     path("login/", auth.login_html, name="login_html"),
     path("register/", auth.register_html, name="register_html"),
     path("u/dashboard/", index.dashboard, name="dashboard"),

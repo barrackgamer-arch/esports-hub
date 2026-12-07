@@ -1,0 +1,1300 @@
+<!-- Made with Gemini Pro -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Esports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <script>
+        (function () {
+            var stored = localStorage.getItem("theme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <style>
+        .profile-main {
+            padding-top: 2.5rem;
+            padding-bottom: 4.25rem;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 960px) {
+            .profile-layout {
+                grid-template-columns: 22rem 1fr;
+                gap: 2.25rem;
+            }
+        }
+
+        .summary-card {
+            padding: 1.75rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+        }
+
+        @media (min-width: 960px) {
+            .summary-card {
+                position: sticky;
+                top: 5.75rem;
+            }
+        }
+
+        .summary-hero {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-avatar-frame {
+            position: relative;
+            width: 4.5rem;
+            height: 4.5rem;
+            border-radius: 9999px;
+            padding: 0.2rem;
+            background-color: var(--accent);
+            border: 1.5px solid var(--primary);
+            flex-shrink: 0;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9999px;
+            display: block;
+        }
+
+        .avatar-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .summary-identity h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-handle {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 0.15rem;
+        }
+
+        .summary-bio {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: var(--muted-foreground);
+            padding: 0.9rem 1rem;
+            border-radius: 0.95rem;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            overflow-wrap: break-word;
+        }
+
+        .meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-top: 0.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .meta-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .meta-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted-foreground);
+        }
+
+        .meta-value {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--foreground);
+            overflow-wrap: anywhere;
+        }
+
+        /* Right Editor & Reset Stack */
+        .editor-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            min-width: 0;
+        }
+
+        .editor-card,
+        .reset-card {
+            padding: 1.75rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+        }
+
+        @media (min-width: 560px) {
+
+            .editor-card,
+            .reset-card {
+                padding: 2.25rem;
+            }
+        }
+
+        .card-head-block {
+            margin-bottom: 1.4rem;
+        }
+
+        .card-head-block h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-top: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.05rem;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 560px) {
+            .field-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .field-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.95rem;
+            color: var(--muted-foreground);
+            pointer-events: none;
+            display: inline-flex;
+            transition: color 0.18s ease;
+        }
+
+        .classy-input {
+            width: 100%;
+            border-radius: 0.95rem;
+            border: 1.5px solid var(--input);
+            background-color: var(--background);
+            color: var(--foreground);
+            padding: 0.8rem 1rem 0.8rem 2.65rem;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .classy-input::placeholder {
+            color: var(--muted-foreground);
+            opacity: 0.72;
+            font-weight: 400;
+        }
+
+        .classy-input:hover {
+            border-color: var(--muted-foreground);
+        }
+
+        .classy-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--card);
+        }
+
+        .input-wrap:focus-within .input-icon {
+            color: var(--primary);
+        }
+
+        .classy-textarea {
+            width: 100%;
+            min-height: 5.5rem;
+            resize: vertical;
+            border-radius: 0.95rem;
+            border: 1.5px solid var(--input);
+            background-color: var(--background);
+            color: var(--foreground);
+            padding: 0.8rem 1rem;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .classy-textarea::placeholder {
+            color: var(--muted-foreground);
+            opacity: 0.72;
+            font-weight: 400;
+        }
+
+        .classy-textarea:hover {
+            border-color: var(--muted-foreground);
+        }
+
+        .classy-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--card);
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.35rem;
+        }
+
+        .reset-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .reset-row {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .reset-targets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.65rem;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-spinner {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin-btn 0.7s linear infinite;
+        }
+
+        @keyframes spin-btn {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-pulse-anim {
+            animation: btn-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes btn-pop {
+            0% {
+                transform: scale(1);
+            }
+
+            45% {
+                transform: scale(0.96);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        #status-message {
+            margin-top: 1rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            min-height: 1.25rem;
+            overflow-wrap: anywhere;
+        }
+
+        #status-message.success {
+            color: var(--accent-foreground);
+        }
+
+        #status-message.error {
+            color: var(--destructive);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(17, 16, 20, 0.56);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .confirm-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .confirm-modal {
+            width: min(27rem, 100%);
+            padding: 1.65rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            background-color: var(--card);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(12px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .confirm-backdrop.is-open .confirm-modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .confirm-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .confirm-badge {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+            flex-shrink: 0;
+        }
+
+        .confirm-badge.is-danger {
+            background-color: var(--secondary);
+            color: var(--destructive);
+        }
+
+        .confirm-header h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .confirm-text {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: var(--muted-foreground);
+            margin-bottom: 1.4rem;
+        }
+
+        .confirm-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.65rem;
+        }
+
+        .toast-region {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.65rem;
+            width: fit-content;
+            max-width: calc(100vw - 2rem);
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: max-content;
+            max-width: calc(100vw - 2rem);
+            box-sizing: border-box;
+            padding: 0.9rem 1.05rem;
+            border-radius: 1rem;
+            background-color: var(--card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(16px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .toast-item.is-shown {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-item.toast-success {
+            border-color: var(--accent-foreground);
+        }
+
+        .toast-item.toast-error {
+            border-color: var(--destructive);
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+
+        .toast-success .toast-icon {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--destructive);
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+            max-width: calc(100vw - 7.5rem);
+        }
+
+        .toast-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--foreground);
+            overflow-wrap: break-word;
+        }
+
+        .toast-msg {
+            font-size: 0.86rem;
+            line-height: 1.35;
+            color: var(--muted-foreground);
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0.15rem 0.25rem;
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        .toast-close:hover {
+            color: var(--foreground);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="arena-grid" aria-hidden="true"></div>
+
+    <header class="navbar glass">
+        <div class="container navbar-inner">
+            <a href="/" class="brand" aria-label="Esports Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 12h4m-2-2v4m7-1h.01M18 11h.01" />
+                        <rect x="2" y="6" width="20" height="12" rx="6" />
+                    </svg>
+                </span>
+                <span class="brand-name">Esports</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/#games">Games</a>
+                <a href="#profile-editor">Edit Profile</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" id="theme-toggle" class="btn btn-glass btn-pill btn-md" aria-label="Toggle theme">
+                    <svg id="theme-icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg id="theme-icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span id="theme-label">Dark</span>
+                </button>
+
+                <a href="/u/dashboard/" class="btn btn-outline btn-pill btn-md">Dashboard</a>
+
+                <button type="button" id="menu-toggle" class="btn btn-glass btn-pill btn-md mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav" class="mobile-nav glass" hidden>
+            <div class="container mobile-nav-inner">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/#games">Games</a>
+                <a href="#profile-editor">Edit Profile</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-main">
+        <div class="container profile-layout">
+            <!-- Profile Data Readout Card (/api/u/profile/data) -->
+            <aside class="glass-card summary-card" aria-label="Profile Summary">
+                <div class="summary-hero">
+                    <div id="summary-avatar" class="profile-avatar-frame">
+                        <span id="summary-initials" class="avatar-fallback">PL</span>
+                    </div>
+                    <div class="summary-identity">
+                        <h1 id="display-full-name">Player Profile</h1>
+                        <div id="display-username" class="summary-handle">@player</div>
+                    </div>
+                </div>
+
+                <p id="display-bio" class="summary-bio">Loading profile bio...</p>
+
+                <div class="meta-list">
+                    <div class="meta-row">
+                        <span class="meta-label">Email</span>
+                        <span id="display-email" class="meta-value">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Date Joined</span>
+                        <span id="display-date-joined" class="meta-value">—</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Updateable Profile Data & Reset Section -->
+            <div class="editor-stack">
+                <section id="profile-editor" class="glass-card editor-card">
+                    <div class="card-head-block">
+                        <span class="chip glass">Profile Settings</span>
+                        <h2>Update Profile</h2>
+                        <p class="muted">Edit your account and profile details and save changes as JSON.</p>
+                    </div>
+
+                    <form id="profile-update-form" class="profile-form">
+                        <div class="field-grid">
+                            <div class="field-group">
+                                <label for="first_name">First Name</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <circle cx="12" cy="8" r="4" />
+                                            <path d="M20 21a8 8 0 0 0-16 0" />
+                                        </svg>
+                                    </span>
+                                    <input type="text" id="first_name" name="first_name" class="classy-input"
+                                        placeholder="First name">
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="last_name">Last Name</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <circle cx="12" cy="8" r="4" />
+                                            <path d="M20 21a8 8 0 0 0-16 0" />
+                                        </svg>
+                                    </span>
+                                    <input type="text" id="last_name" name="last_name" class="classy-input"
+                                        placeholder="Last name">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field-grid">
+                            <div class="field-group">
+                                <label for="username">Username</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="4" />
+                                            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+                                        </svg>
+                                    </span>
+                                    <input type="text" id="username" name="username" class="classy-input"
+                                        placeholder="Player username" required>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="email">Email</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <rect x="2" y="4" width="20" height="16" rx="3" />
+                                            <path d="m22 7-10 6L2 7" />
+                                        </svg>
+                                    </span>
+                                    <input type="email" id="email" name="email" class="classy-input"
+                                        placeholder="you@example.com" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="avatar">Avatar URL</label>
+                            <div class="input-wrap">
+                                <span class="input-icon" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                                        <circle cx="9" cy="9" r="2" />
+                                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                                    </svg>
+                                </span>
+                                <input type="text" id="avatar" name="avatar" class="classy-input"
+                                    placeholder="https://example.com/avatar.png">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" name="bio" class="classy-textarea"
+                                placeholder="Write a short bio about your games and play style..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="save-profile-btn"
+                                class="btn btn-primary btn-pill btn-lg submit-btn">
+                                <span id="save-spinner" class="btn-spinner hidden" aria-hidden="true"></span>
+                                <span id="save-btn-text">Save Changes</span>
+                                <svg id="save-arrow" class="btn-arrow" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                                </svg>
+                            </button>
+
+                            <button type="button" id="reload-profile-btn" class="btn btn-glass btn-pill btn-lg">
+                                <span>Reload Data</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <p id="status-message"></p>
+                </section>
+
+                <section class="glass-card reset-card">
+                    <div class="reset-row">
+                        <div>
+                            <span class="chip glass">Reset Profile</span>
+                            <h2
+                                style="font-size: 1.25rem; font-weight: 800; margin-top: 0.55rem; margin-bottom: 0.25rem;">
+                                Reset Bio &amp; Avatar</h2>
+                            <p class="muted" style="font-size: 0.9rem;">Clears your profile bio and avatar back to
+                                default.</p>
+                            <div class="reset-targets">
+                                <span class="chip glass">bio</span>
+                                <span class="chip glass">avatar</span>
+                            </div>
+                        </div>
+
+                        <button type="button" id="reset-profile-btn" class="btn btn-outline btn-pill btn-lg submit-btn">
+                            <span id="reset-spinner" class="btn-spinner hidden" aria-hidden="true"></span>
+                            <span id="reset-btn-text">Reset Profile</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-left">
+                <strong>Esports</strong>
+                <span class="muted">Find teammates by game and host small scrims.</span>
+            </div>
+            <div class="footer-right">
+                <a href="/">Home</a>
+                <a href="/u/dashboard/">Dashboard</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-backdrop" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+        hidden>
+        <div class="confirm-modal">
+            <div class="confirm-header">
+                <span id="confirm-badge" class="confirm-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 9v4m0 4h.01" />
+                        <path
+                            d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                    </svg>
+                </span>
+                <h3 id="confirm-title">Confirm Action</h3>
+            </div>
+            <p id="confirm-message" class="confirm-text">Are you sure you want to proceed?</p>
+            <div class="confirm-actions">
+                <button type="button" id="confirm-cancel-btn" class="btn btn-glass btn-pill btn-md">Cancel</button>
+                <button type="button" id="confirm-ok-btn" class="btn btn-primary btn-pill btn-md">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var themeToggle = document.getElementById("theme-toggle");
+            var themeLabel = document.getElementById("theme-label");
+            var sunIcon = document.getElementById("theme-icon-sun");
+            var moonIcon = document.getElementById("theme-icon-moon");
+
+            function syncThemeUI() {
+                var current = root.getAttribute("data-theme") || "light";
+                var isDark = current === "dark";
+                themeLabel.textContent = isDark ? "Light" : "Dark";
+                sunIcon.classList.toggle("hidden", !isDark);
+                moonIcon.classList.toggle("hidden", isDark);
+            }
+
+            syncThemeUI();
+
+            themeToggle.addEventListener("click", function () {
+                var current = root.getAttribute("data-theme") || "light";
+                var next = current === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
+                localStorage.setItem("theme", next);
+                syncThemeUI();
+            });
+
+            var menuToggle = document.getElementById("menu-toggle");
+            var mobileNav = document.getElementById("mobile-nav");
+            menuToggle.addEventListener("click", function () {
+                var open = !mobileNav.hasAttribute("hidden");
+                if (open) {
+                    mobileNav.setAttribute("hidden", "");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                } else {
+                    mobileNav.removeAttribute("hidden");
+                    menuToggle.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            var progressBar = document.getElementById("scroll-progress");
+            function updateScrollProgress() {
+                var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+                var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + "%";
+            }
+            window.addEventListener("scroll", updateScrollProgress, { passive: true });
+            updateScrollProgress();
+
+            // CSRF token helper (reads csrftoken cookie or meta/input fallback)
+            function getCsrfToken() {
+                var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+                if (match) return decodeURIComponent(match[1]);
+                var meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta && meta.content) return meta.content;
+                var input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+                return input ? input.value : "";
+            }
+
+            // Friendly date formatter for ISO timestamps like 2026-12-04T08:03:53.292448+00:00
+            function formatJoinedDate(isoValue) {
+                if (!isoValue) return "—";
+                var parsed = new Date(isoValue);
+                if (Number.isNaN(parsed.getTime())) return isoValue;
+                return new Intl.DateTimeFormat(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric"
+                }).format(parsed);
+            }
+
+            // Reusable Confirm Modal returning a Promise<boolean>
+            var confirmBackdrop = document.getElementById("confirm-backdrop");
+            var confirmTitleEl = document.getElementById("confirm-title");
+            var confirmMessageEl = document.getElementById("confirm-message");
+            var confirmBadgeEl = document.getElementById("confirm-badge");
+            var confirmOkBtn = document.getElementById("confirm-ok-btn");
+            var confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+            var pendingConfirmResolve = null;
+
+            function openConfirmModal(options) {
+                if (pendingConfirmResolve) {
+                    pendingConfirmResolve(false);
+                    pendingConfirmResolve = null;
+                }
+                confirmTitleEl.textContent = options.title || "Confirm Action";
+                confirmMessageEl.textContent = options.message || "Are you sure?";
+                confirmOkBtn.textContent = options.confirmText || "Confirm";
+                confirmCancelBtn.textContent = options.cancelText || "Cancel";
+                confirmBadgeEl.classList.toggle("is-danger", Boolean(options.danger));
+
+                confirmBackdrop.removeAttribute("hidden");
+                requestAnimationFrame(function () {
+                    confirmBackdrop.classList.add("is-open");
+                });
+
+                return new Promise(function (resolve) {
+                    pendingConfirmResolve = resolve;
+                });
+            }
+
+            function settleConfirm(result) {
+                confirmBackdrop.classList.remove("is-open");
+                setTimeout(function () {
+                    if (!confirmBackdrop.classList.contains("is-open")) {
+                        confirmBackdrop.setAttribute("hidden", "");
+                    }
+                }, 200);
+                if (pendingConfirmResolve) {
+                    var resolve = pendingConfirmResolve;
+                    pendingConfirmResolve = null;
+                    resolve(result);
+                }
+            }
+
+            confirmOkBtn.addEventListener("click", function () { settleConfirm(true); });
+            confirmCancelBtn.addEventListener("click", function () { settleConfirm(false); });
+            confirmBackdrop.addEventListener("click", function (e) {
+                if (e.target === confirmBackdrop) settleConfirm(false);
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && !confirmBackdrop.hasAttribute("hidden")) {
+                    settleConfirm(false);
+                }
+            });
+
+            // Toast helper with dedicated .toast-title and .toast-msg elements
+            var toastRegion = document.getElementById("toast-region");
+            function showToast(title, detail, type) {
+                var toast = document.createElement("div");
+                toast.className = "toast-item " + (type === "success" ? "toast-success" : type === "error" ? "toast-error" : "");
+
+                var iconWrap = document.createElement("span");
+                iconWrap.className = "toast-icon";
+                iconWrap.setAttribute("aria-hidden", "true");
+                iconWrap.innerHTML = type === "success"
+                    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>'
+                    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>';
+
+                var contentWrap = document.createElement("div");
+                contentWrap.className = "toast-content";
+
+                var titleEl = document.createElement("div");
+                titleEl.className = "toast-title";
+                titleEl.textContent = title;
+
+                var msgEl = document.createElement("div");
+                msgEl.className = "toast-msg";
+                msgEl.textContent = detail;
+
+                contentWrap.appendChild(titleEl);
+                contentWrap.appendChild(msgEl);
+
+                var closeBtn = document.createElement("button");
+                closeBtn.type = "button";
+                closeBtn.className = "toast-close";
+                closeBtn.setAttribute("aria-label", "Dismiss notification");
+                closeBtn.innerHTML = "&times;";
+
+                function dismiss() {
+                    toast.classList.remove("is-shown");
+                    setTimeout(function () {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 240);
+                }
+
+                closeBtn.addEventListener("click", dismiss);
+
+                toast.appendChild(iconWrap);
+                toast.appendChild(contentWrap);
+                toast.appendChild(closeBtn);
+                toastRegion.appendChild(toast);
+
+                requestAnimationFrame(function () {
+                    toast.classList.add("is-shown");
+                });
+                setTimeout(dismiss, 4500);
+            }
+
+            // DOM references for profile display & form
+            var displayFullName = document.getElementById("display-full-name");
+            var displayUsername = document.getElementById("display-username");
+            var displayBio = document.getElementById("display-bio");
+            var displayEmail = document.getElementById("display-email");
+            var displayDateJoined = document.getElementById("display-date-joined");
+            var summaryAvatar = document.getElementById("summary-avatar");
+
+            var firstNameInput = document.getElementById("first_name");
+            var lastNameInput = document.getElementById("last_name");
+            var usernameInput = document.getElementById("username");
+            var emailInput = document.getElementById("email");
+            var avatarInput = document.getElementById("avatar");
+            var bioInput = document.getElementById("bio");
+
+            var statusMessage = document.getElementById("status-message");
+            var updateForm = document.getElementById("profile-update-form");
+            var saveBtn = document.getElementById("save-profile-btn");
+            var saveSpinner = document.getElementById("save-spinner");
+            var saveBtnText = document.getElementById("save-btn-text");
+            var saveArrow = document.getElementById("save-arrow");
+            var reloadBtn = document.getElementById("reload-profile-btn");
+
+            var resetBtn = document.getElementById("reset-profile-btn");
+            var resetSpinner = document.getElementById("reset-spinner");
+            var resetBtnText = document.getElementById("reset-btn-text");
+
+            function renderAvatar(avatarUrl, username) {
+                var cleanUname = (username || "PL").trim();
+                var initials = (cleanUname.slice(0, 2) || "PL").toUpperCase();
+                summaryAvatar.innerHTML = "";
+
+                if (avatarUrl && avatarUrl.trim() !== "") {
+                    var img = document.createElement("img");
+                    img.src = avatarUrl.trim();
+                    img.alt = cleanUname + " avatar";
+                    img.addEventListener("error", function () {
+                        summaryAvatar.innerHTML = '<span class="avatar-fallback">' + initials + "</span>";
+                    });
+                    summaryAvatar.appendChild(img);
+                } else {
+                    var span = document.createElement("span");
+                    span.className = "avatar-fallback";
+                    span.textContent = initials;
+                    summaryAvatar.appendChild(span);
+                }
+            }
+
+            function applyProfileData(data) {
+                var profile = data.profile || data;
+                var firstName = profile.first_name || "";
+                var lastName = profile.last_name || "";
+                var fullName = profile.full_name || [firstName, lastName].filter(Boolean).join(" ") || profile.username || "Player";
+                var username = profile.username || "";
+                var email = profile.email || "";
+                var bio = profile.bio || "";
+                var avatar = profile.avatar || "";
+                var rawJoined = profile.date_joined || "";
+
+                displayFullName.textContent = fullName;
+                displayUsername.textContent = username ? "@" + username : "@player";
+                displayBio.textContent = bio ? bio : "No bio set.";
+                displayEmail.textContent = email || "—";
+                displayDateJoined.textContent = formatJoinedDate(rawJoined);
+                if (rawJoined) {
+                    displayDateJoined.title = rawJoined;
+                }
+
+                renderAvatar(avatar, username || fullName);
+
+                firstNameInput.value = firstName;
+                lastNameInput.value = lastName;
+                usernameInput.value = username;
+                emailInput.value = email;
+                avatarInput.value = avatar;
+                bioInput.value = bio;
+            }
+
+            // Live preview when typing avatar URL or username
+            avatarInput.addEventListener("input", function () {
+                renderAvatar(avatarInput.value, usernameInput.value || displayFullName.textContent);
+            });
+
+            usernameInput.addEventListener("input", function () {
+                displayUsername.textContent = usernameInput.value.trim() ? "@" + usernameInput.value.trim() : "@player";
+                if (!avatarInput.value.trim()) {
+                    renderAvatar("", usernameInput.value || displayFullName.textContent);
+                }
+            });
+
+            function setStatus(msg, type) {
+                statusMessage.textContent = msg;
+                statusMessage.className = type || "";
+            }
+
+            function setSaving(isSaving) {
+                saveBtn.disabled = isSaving;
+                reloadBtn.disabled = isSaving;
+                saveSpinner.classList.toggle("hidden", !isSaving);
+                saveArrow.classList.toggle("hidden", isSaving);
+                saveBtnText.textContent = isSaving ? "Saving..." : "Save Changes";
+                if (isSaving) {
+                    saveBtn.classList.remove("btn-pulse-anim");
+                    void saveBtn.offsetWidth;
+                    saveBtn.classList.add("btn-pulse-anim");
+                }
+            }
+
+            function setResetting(isResetting) {
+                resetBtn.disabled = isResetting;
+                resetSpinner.classList.toggle("hidden", !isResetting);
+                resetBtnText.textContent = isResetting ? "Resetting..." : "Reset Profile";
+                if (isResetting) {
+                    resetBtn.classList.remove("btn-pulse-anim");
+                    void resetBtn.offsetWidth;
+                    resetBtn.classList.add("btn-pulse-anim");
+                }
+            }
+
+            async function fetchProfileData(notifySuccess) {
+                try {
+                    // Fetch current profile data from the backend JSON endpoint with session cookies.
+                    var response = await fetch("/api/u/profile/data", {
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCsrfToken()
+                        },
+                        credentials: "include"
+                    });
+
+                    var data = await response.json().catch(function () { return {}; });
+
+                    if (response.ok) {
+                        applyProfileData(data);
+                        if (notifySuccess) {
+                            showToast("Profile Loaded", "Latest profile data synced.", "success");
+                        }
+                    } else {
+                        var errMsg = data.error || "Unable to load profile data.";
+                        setStatus(errMsg, "error");
+                        showToast("Load Failed", errMsg, "error");
+                    }
+                } catch (err) {
+                    var netMsg = "Network error while loading profile data.";
+                    setStatus(netMsg, "error");
+                    showToast("Connection Error", netMsg, "error");
+                }
+            }
+
+            updateForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                setStatus("", "");
+
+                var confirmed = await openConfirmModal({
+                    title: "Save Profile Changes",
+                    message: "Update your username, name, email, avatar, and bio with these changes?",
+                    confirmText: "Save Changes",
+                    cancelText: "Cancel",
+                    danger: false
+                });
+                if (!confirmed) return;
+
+                var payload = {
+                    username: usernameInput.value.trim(),
+                    first_name: firstNameInput.value.trim(),
+                    last_name: lastNameInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    avatar: avatarInput.value.trim(),
+                    bio: bioInput.value.trim()
+                };
+
+                setSaving(true);
+
+                try {
+                    // Send updated profile fields as JSON with CSRF token to the profile update endpoint.
+                    var response = await fetch("/api/u/profile/update", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCsrfToken()
+                        },
+                        credentials: "include",
+                        body: JSON.stringify(payload)
+                    });
+
+                    var data = await response.json().catch(function () { return {}; });
+
+                    if (response.ok) {
+                        var okMsg = data.message || "Profile updated successfully.";
+                        setStatus(okMsg, "success");
+                        showToast("Profile Updated", okMsg, "success");
+                        if (data.profile || data.username || data.email) {
+                            applyProfileData(data);
+                        } else {
+                            await fetchProfileData(false);
+                        }
+                    } else {
+                        var errMsg = data.error || "Failed to update profile.";
+                        setStatus(errMsg, "error");
+                        showToast("Update Error", errMsg, "error");
+                    }
+                } catch (err) {
+                    var netMsg = "Network error while updating profile.";
+                    setStatus(netMsg, "error");
+                    showToast("Connection Error", netMsg, "error");
+                }
+
+                setSaving(false);
+            });
+
+            resetBtn.addEventListener("click", async function () {
+                setStatus("", "");
+
+                var confirmed = await openConfirmModal({
+                    title: "Reset Bio & Avatar",
+                    message: "This will clear your profile bio and avatar back to default. Continue?",
+                    confirmText: "Reset Profile",
+                    cancelText: "Keep Current",
+                    danger: true
+                });
+                if (!confirmed) return;
+
+                setResetting(true);
+
+                try {
+                    // Request reset of bio and avatar with CSRF token on the backend profile reset endpoint.
+                    var response = await fetch("/api/u/profile/reset", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCsrfToken()
+                        },
+                        credentials: "include"
+                    });
+
+                    var data = await response.json().catch(function () { return {}; });
+
+                    if (response.ok) {
+                        var resetMsg = data.message || "Profile bio and avatar reset.";
+                        setStatus(resetMsg, "success");
+                        showToast("Profile Reset", resetMsg, "success");
+                        bioInput.value = "";
+                        avatarInput.value = "";
+                        displayBio.textContent = "No bio set.";
+                        renderAvatar("", usernameInput.value || displayFullName.textContent);
+                        if (data.profile || data.username) {
+                            applyProfileData(data);
+                        } else {
+                            await fetchProfileData(false);
+                        }
+                    } else {
+                        var errMsg = data.error || "Failed to reset profile.";
+                        setStatus(errMsg, "error");
+                        showToast("Reset Error", errMsg, "error");
+                    }
+                } catch (err) {
+                    var netMsg = "Network error while resetting profile.";
+                    setStatus(netMsg, "error");
+                    showToast("Connection Error", netMsg, "error");
+                }
+
+                setResetting(false);
+            });
+
+            reloadBtn.addEventListener("click", function () {
+                setStatus("", "");
+                fetchProfileData(true);
+            });
+
+            fetchProfileData(false);
+        })();
+    </script>
+</body>
+
+</html>

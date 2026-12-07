@@ -288,12 +288,16 @@ Made with Gemini Flash Pro
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
+            width: fit-content;
+            max-width: fit-content;
         }
 
         .recap-card-top .chip {
             color: #f4f1ea;
             background-color: rgba(24, 21, 18, 0.58);
             border-color: rgba(244, 241, 234, 0.24);
+            width: fit-content;
+            max-width: fit-content;
         }
 
         .soon-pill {
@@ -573,7 +577,11 @@ Made with Gemini Flash Pro
             </div>
 
             <nav class="side-nav" aria-label="Sidebar Sections">
-                <button type="button" class="side-link is-active" data-soon-key="players">
+                <button type="button" class="side-link is-active" data-soon-key="teams">
+                    <span>Find your Team</span>
+                    <span class="chip glass">Soon</span>
+                </button>
+                <button type="button" class="side-link" data-soon-key="players">
                     <span>Find Teammates</span>
                     <span class="chip glass">Soon</span>
                 </button>
@@ -585,9 +593,8 @@ Made with Gemini Flash Pro
                     <span>Small Scrims</span>
                     <span class="chip glass">Soon</span>
                 </button>
-                <button type="button" class="side-link" data-soon-key="profile">
+                <button type="button" class="side-link" onclick="window.location.href='/u/profile/'">
                     <span>Edit Profile</span>
-                    <span class="chip glass">Soon</span>
                 </button>
             </nav>
 
@@ -915,6 +922,15 @@ Made with Gemini Flash Pro
                         "Browse players by game and check who is ready to play.",
                         "Send a direct request to team up or run a 1v1.",
                         "Coming soon in the next update."
+                    ]
+                },
+                teams : {
+                    kicker: "Coming Soon",
+                    title: "Find your Team",
+                    summary: "Make or join your favorite teams where you'll discuss tactics, next match and other stuff.",
+                    points: [
+                        "Filter players by PES / eFootball, Call of Duty, PUBG, or other games.",
+                        "Coming soon in the hub."
                     ]
                 },
                 players: {
