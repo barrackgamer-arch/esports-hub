@@ -742,7 +742,7 @@
                         {% if profile.avatar %}
                         <img src="{{ profile.avatar }}" alt="{{ user.username }} avatar" id="avatar-image">
                         {% else %}
-                        <span id="avatar-initials">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% if not user.first_name and not user.last_name %}{{ user.username|slice:":2"|upper }}{% endif %}</span>
+                        <span id="avatar-initials" data-username="{{ user.username }}" data-first="{{ user.first_name }}" data-last="{{ user.last_name }}">{{ user.username|slice:":2"|upper }}</span>
                         {% endif %}
                     </div>
                     <div class="profile-meta">
@@ -1735,16 +1735,22 @@
                 if (url) {
                     var image = document.createElement("img");
                     image.src = url;
-                    image.alt = "Player avatar";
+                    image.alt = (firstInput && firstInput.value ? firstInput.value : "Player") + " avatar";
                     image.id = "avatar-image";
                     slot.appendChild(image);
                     return;
                 }
-                var initials = document.createElement("span");
-                initials.id = "avatar-initials";
-                initials.textContent = (firstInput && firstInput.value ? firstInput.value.charAt(0) : "?") +
-                    (lastInput && lastInput.value ? lastInput.value.charAt(0) : "");
-                slot.appendChild(initials);
+                slot.appendChild(initialsNode());
+            }
+
+            // Initials always come from the same place the template uses: the
+            // first two letters of the username, never the legal name.
+            function initialsNode() {
+                var node = document.createElement("span");
+                node.id = "avatar-initials";
+                var username = (userInput && userInput.value) || "?";
+                node.textContent = username.slice(0, 2).toUpperCase();
+                return node;
             }
 
             function fillProfile(data) {
@@ -1779,10 +1785,24 @@
                 }).then(function (response) {
                     return response.ok ? response.json() : null;
                 }).then(function (data) {
-                    if (data) fillProfile(data);
-                }).catch(function () {
-                    // The server rendered summary stays in place.
-                });
+                    if (data) {
+                        fillProfile(data);
+                        return;
+                    }
+                    markProfileUnavailable();
+                }).catch(markProfileUnavailable);
+            }
+
+            // The profile routes live on the backend branch. Until they are
+            // merged here the form cannot be filled, so say so instead of
+            // claiming the account data loaded.
+            function markProfileUnavailable() {
+                if (profileHint) profileHint.textContent = "Profile endpoint not available on this branch";
+                if (profileForm) {
+                    profileForm.querySelectorAll("input, textarea, button").forEach(function (field) {
+                        field.disabled = true;
+                    });
+                }
             }
 
             if (profileForm) {
@@ -1877,6 +1897,7 @@
             loadTeammates();
             loadRequests();
             loadScrims();
+            loadProfile();
 
             // Toast helper with dedicated .toast-title and .toast-msg elements
             var toastRegion = document.getElementById("toast-region");
