@@ -110,6 +110,8 @@ html[data-theme="light"] {
 
 html {
     scroll-behavior: smooth;
+    /* Offsets the sticky navbar so a jumped-to section is not hidden under it. */
+    scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -1121,4 +1123,28 @@ section[id],
 
 .profile-bio {
     overflow-wrap: anywhere;
+}
+
+/* Keyboard focus stays visible on dark and light themes alike, which the
+   browser default ring does not manage on the glass surfaces. */
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 0.35rem;
+}
+
+/* Honour a reduced-motion preference: drop the parallax feel and the
+   reveal stagger rather than forcing the full animation set. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
