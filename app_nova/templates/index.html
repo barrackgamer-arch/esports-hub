@@ -600,6 +600,37 @@
             handle.addEventListener("pointerup", endDrag);
             handle.addEventListener("pointercancel", endDrag);
         })();
+
+        // Highlight the nav link for whichever section is passing the reading
+        // line, so the header reports position instead of staying static.
+        (function () {
+            var links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a[href^='#']"));
+            if (!links.length || !("IntersectionObserver" in window)) return;
+
+            var sections = links.map(function (link) {
+                return document.querySelector(link.getAttribute("href"));
+            });
+
+            function setActive(index) {
+                links.forEach(function (link, position) {
+                    link.classList.toggle("is-active", position === index);
+                });
+            }
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var index = sections.indexOf(entry.target);
+                    if (index !== -1) setActive(index);
+                });
+            }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+
+            sections.forEach(function (section) {
+                if (section) observer.observe(section);
+            });
+
+            if (sections[0]) setActive(0);
+        })();
     </script>
 </body>
 

@@ -282,6 +282,16 @@ textarea {
     width: 100%;
 }
 
+/* Marks the section currently in view so the nav reads as a position
+   indicator rather than a row of plain links. */
+.nav-links a.is-active {
+    color: var(--foreground);
+}
+
+.nav-links a.is-active::after {
+    width: 100%;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
