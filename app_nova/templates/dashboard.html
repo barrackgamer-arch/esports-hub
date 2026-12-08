@@ -575,6 +575,14 @@
             resize: vertical;
         }
 
+        .space-lede {
+            margin: 0 0 1rem;
+            max-width: 52ch;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--muted-foreground);
+        }
+
         .space-form {
             display: grid;
             gap: 0.85rem;
@@ -626,8 +634,20 @@
 
         .space-item-actions {
             display: flex;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 0.75rem;
             flex-wrap: wrap;
+        }
+
+        /* The hint sits beside the button, so it needs a floor width and a
+           normal case rather than being crushed into the button's edge. */
+        .space-item-actions .space-local-note {
+            flex: 1 1 12rem;
+            min-width: 0;
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 0.75rem;
+            line-height: 1.45;
         }
 
         .space-tag {
@@ -1022,30 +1042,25 @@
                     </div>
 
                     <div class="space-panel" id="space-profile" role="tabpanel" aria-label="Edit profile" hidden>
+                        <p class="space-lede">
+                            This is the public half of your hub profile: the name and game other players
+                            see when they open your card. Your email and sign-in stay separate.
+                        </p>
+
                         <form class="space-form" id="profile-form">
                             <div class="space-field">
-                                <label for="profile-first-name">First name</label>
-                                <input id="profile-first-name" class="space-input" type="text" minlength="3"
-                                    maxlength="30" required>
+                                <label for="profile-display-name">Display name</label>
+                                <input id="profile-display-name" class="space-input" type="text" minlength="1"
+                                    maxlength="20" placeholder="KHAEL" required>
                             </div>
                             <div class="space-field">
-                                <label for="profile-last-name">Last name</label>
-                                <input id="profile-last-name" class="space-input" type="text" minlength="3"
-                                    maxlength="30" required>
-                            </div>
-                            <div class="space-field">
-                                <label for="profile-username">Username</label>
-                                <input id="profile-username" class="space-input" type="text" minlength="3"
-                                    maxlength="20" required>
-                            </div>
-                            <div class="space-field">
-                                <label for="profile-email">Email</label>
-                                <input id="profile-email" class="space-input" type="email" maxlength="50" required>
-                            </div>
-                            <div class="space-field span-2">
-                                <label for="profile-avatar-url">Avatar URL</label>
-                                <input id="profile-avatar-url" class="space-input" type="url"
-                                    placeholder="https://example.com/avatar.png">
+                                <label for="profile-game">Main game</label>
+                                <select id="profile-game" class="space-select">
+                                    <option value="PES">PES / eFootball</option>
+                                    <option value="COD">Call of Duty</option>
+                                    <option value="PUBG">PUBG</option>
+                                    <option value="OTHER" selected>Other</option>
+                                </select>
                             </div>
                             <div class="space-field span-2">
                                 <label for="profile-bio-input">Bio</label>
@@ -1054,11 +1069,16 @@
                             </div>
                             <div class="span-2 space-item-actions">
                                 <button type="submit" class="btn btn-primary btn-pill">Save profile</button>
-                                <button type="button" class="btn btn-glass btn-pill btn-md" id="profile-reset">Reset
-                                    avatar and bio</button>
-                                <span class="space-local-note" id="profile-hint">Loaded from your account</span>
+                                <span class="space-local-note" id="profile-hint">Checking your hub profile...</span>
                             </div>
                         </form>
+
+                        <div class="space-field span-2">
+                            <label>Account</label>
+                            <p class="space-count" id="profile-account">
+                                {{ user.get_full_name|default:user.username }} &middot; {{ user.email }}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1723,161 +1743,92 @@
             }
 
             // Profile editor ------------------------------------------------
-            // Fields and validation mirror app_nova/views/api.py on the
-            // backend branch: first and last name are required, 3-30 chars.
+            // Mirrors public.players: display name, main game and bio are the
+            // only columns a player owns. Email and sign-in stay in Django.
             var profileForm = document.getElementById("profile-form");
-            var avatarInput = document.getElementById("profile-avatar-url");
+            var userInput = document.getElementById("profile-display-name");
+            var gameInput = document.getElementById("profile-game");
             var bioInput = document.getElementById("profile-bio-input");
-            var firstInput = document.getElementById("profile-first-name");
-            var lastInput = document.getElementById("profile-last-name");
-            var userInput = document.getElementById("profile-username");
-            var emailInput = document.getElementById("profile-email");
             var profileHint = document.getElementById("profile-hint");
-            var profileData = null;
+            var profileUserId = null;
 
-            function applyAvatar(url) {
-                var slot = document.getElementById("profile-avatar");
-                if (!slot) return;
-                slot.textContent = "";
-                if (url) {
-                    var image = document.createElement("img");
-                    image.src = url;
-                    image.alt = (firstInput && firstInput.value ? firstInput.value : "Player") + " avatar";
-                    image.id = "avatar-image";
-                    slot.appendChild(image);
-                    return;
-                }
-                slot.appendChild(initialsNode());
+            function setHint(text) {
+                if (profileHint) profileHint.textContent = text;
             }
 
-            // Initials always come from the same place the template uses: the
-            // first two letters of the username, never the legal name.
-            function initialsNode() {
-                var node = document.createElement("span");
-                node.id = "avatar-initials";
-                var username = (userInput && userInput.value) || "?";
-                node.textContent = username.slice(0, 2).toUpperCase();
-                return node;
-            }
-
-            function fillProfile(data) {
-                profileData = data;
-                if (firstInput) firstInput.value = data.first_name || "";
-                if (lastInput) lastInput.value = data.last_name || "";
-                if (userInput) userInput.value = data.username || "";
-                if (emailInput) emailInput.value = data.email || "";
-                if (avatarInput) avatarInput.value = data.avatar || "";
-                if (bioInput) bioInput.value = data.bio || "";
-                applyAvatar(data.avatar);
+            function fillProfile(row) {
+                profileUserId = row.user_id;
+                if (userInput) userInput.value = row.username || userInput.value;
+                if (gameInput) gameInput.value = row.game || "OTHER";
+                if (bioInput) bioInput.value = row.bio || "";
 
                 var bioEl = document.getElementById("profile-bio");
-                if (bioEl) bioEl.textContent = (data.bio || "").trim() || "No bio added yet.";
+                if (bioEl) bioEl.textContent = (row.bio || "").trim() || "No bio added yet.";
 
-                var nameEl = document.getElementById("profile-full-name");
-                if (nameEl) {
-                    var full = ((data.first_name || "") + " " + (data.last_name || "")).trim();
-                    if (full) {
-                        nameEl.textContent = full;
-                        nameEl.hidden = false;
-                    }
-                }
-
-                if (profileHint) profileHint.textContent = "Loaded from your account";
+                var nameEl = document.getElementById("profile-username");
+                if (nameEl && row.username) nameEl.textContent = row.username;
             }
 
             function loadProfile() {
-                fetch("/api/u/profile/data", {
-                    headers: { "Accept": "application/json" },
-                    credentials: "include"
-                }).then(function (response) {
-                    return response.ok ? response.json() : null;
-                }).then(function (data) {
-                    if (data) {
-                        fillProfile(data);
-                        return;
-                    }
-                    markProfileUnavailable();
-                }).catch(markProfileUnavailable);
-            }
-
-            // The profile routes live on the backend branch. Until they are
-            // merged here the form cannot be filled, so say so instead of
-            // claiming the account data loaded.
-            function markProfileUnavailable() {
-                if (profileHint) profileHint.textContent = "Profile endpoint not available on this branch";
-                if (profileForm) {
-                    profileForm.querySelectorAll("input, textarea, button").forEach(function (field) {
-                        field.disabled = true;
-                    });
+                // Without a Supabase session the players table cannot be
+                // filtered by owner, so the form stays in local mode.
+                if (!window.HubData.isSignedIn()) {
+                    setHint("Sign in with Supabase to save to your hub profile.");
+                    return;
                 }
+
+                window.HubData.select("players", {}, "user_id,username,game,bio")
+                    .then(function (result) {
+                        var rows = (result && result.data) || [];
+                        if (!rows.length) {
+                            setHint("No hub profile yet. Saving creates one.");
+                            return;
+                        }
+                        fillProfile(rows[0]);
+                        setHint("Synced with your hub profile");
+                    });
             }
 
             if (profileForm) {
                 profileForm.addEventListener("submit", function (event) {
                     event.preventDefault();
-                    var payload = {
-                        firstName: firstInput ? firstInput.value.trim() : "",
-                        lastName: lastInput ? lastInput.value.trim() : "",
-                        username: userInput ? userInput.value.trim() : "",
-                        email: emailInput ? emailInput.value.trim() : "",
-                        avatar: avatarInput ? avatarInput.value.trim() : "",
-                        bio: bioInput ? bioInput.value.trim() : ""
-                    };
-
-                    if (payload.firstName.length < 3 || payload.lastName.length < 3) {
-                        showToast("Check your name", "First and last name need at least 3 characters.", "error");
+                    var username = userInput ? userInput.value.trim() : "";
+                    if (!username) {
+                        showToast("Add a display name", "Other players need something to call you.", "error");
                         return;
                     }
 
-                    fetch("/api/u/profile/update", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                        credentials: "include",
-                        body: JSON.stringify(payload)
-                    }).then(function (response) {
-                        return response.json().catch(function () {
-                            return null;
-                        }).then(function (body) {
-                            return { ok: response.ok, body: body };
-                        });
-                    }).then(function (result) {
-                        if (!result || !result.ok) {
-                            var reason = (result && result.body && result.body.error) || "The server rejected the change.";
-                            showToast("Not saved", reason, "error");
+                    var row = {
+                        username: username.slice(0, 20),
+                        game: gameInput ? gameInput.value : "OTHER",
+                        bio: bioInput ? bioInput.value.trim().slice(0, 240) : ""
+                    };
+
+                    if (!window.HubData.isSignedIn()) {
+                        writeStore(SPACE_KEYS.profile, row);
+                        var localBio = document.getElementById("profile-bio");
+                        if (localBio) localBio.textContent = row.bio || "No bio added yet.";
+                        showToast("Saved on this device", "Sign in with Supabase to publish it.", "success");
+                        return;
+                    }
+
+                    // user_id defaults to auth.uid() in the table, so an
+                    // update is scoped to the signed in player automatically.
+                    window.HubData.insert("players", row).then(function (result) {
+                        if (result && result.error) {
+                            showToast("Not saved", result.error, "error");
                             return;
                         }
-
-                        writeStore(SPACE_KEYS.profile, payload);
-                        applyAvatar(payload.avatar || (profileData && profileData.avatar) || "");
                         var bioEl = document.getElementById("profile-bio");
-                        if (bioEl) bioEl.textContent = payload.bio || "No bio added yet.";
-                        var nameEl = document.getElementById("profile-full-name");
-                        if (nameEl) nameEl.textContent = (payload.firstName + " " + payload.lastName).trim();
-                        showToast("Profile saved", "Your account is up to date.", "success");
+                        if (bioEl) bioEl.textContent = row.bio || "No bio added yet.";
+                        setHint("Synced with your hub profile");
+                        showToast("Profile saved", "Other players can see it now.", "success");
                         loadProfile();
-                    }).catch(function () {
-                        showToast("Not saved", "Could not reach the server.", "error");
                     });
                 });
             }
 
-            var profileReset = document.getElementById("profile-reset");
-            if (profileReset) {
-                profileReset.addEventListener("click", function () {
-                    fetch("/api/u/profile/reset", {
-                        method: "POST",
-                        headers: { "Accept": "application/json" },
-                        credentials: "include"
-                    }).then(function (response) {
-                        if (!response.ok) throw new Error("reset failed");
-                        showToast("Avatar and bio reset", "Your name and email are unchanged.", "success");
-                        loadProfile();
-                    }).catch(function () {
-                        showToast("Not reset", "Could not reach the server.", "error");
-                    });
-                });
-            }
-
+            loadProfile();
             document.querySelectorAll("[data-space-tab]").forEach(function (tab) {
                 tab.addEventListener("click", function () {
                     openSpace(tab.getAttribute("data-space-tab"));

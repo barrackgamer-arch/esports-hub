@@ -11,9 +11,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-import hashlib
 import dj_database_url
 from decouple import config
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,16 +22,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Hosting without SECRET_KEY set used to crash at import time. It now falls
-# back to a value derived from the Supabase service key, which is already a
-# server only secret, so sessions stay stable between deploys.
-SECRET_KEY = config("SECRET_KEY", default="") or hashlib.sha256(
-    ("esports-hub:" + config("SUPABASE_SERVICE_KEY", default="local-dev")).encode()
-).hexdigest()
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DEBUG", default=False, cast=bool)
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# This used to derive itself from SUPABASE_SERVICE_KEY, which meant rotating
+# that key would silently invalidate every session and, worse, turned one
+# leaked secret into two. SECRET_KEY now stands on its own: a local fallback
+# while debugging, a hard failure otherwise.
+SECRET_KEY = config("SECRET_KEY", default="")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-local-development-only-do-not-deploy"
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY must be set outside of DEBUG. Generate one with: "
+            "python -c \"from django.core.management.utils import get_random_secret_key; "
+            "print(get_random_secret_key())\""
+        )
 
 ALLOWED_HOSTS = ["*"]
 
