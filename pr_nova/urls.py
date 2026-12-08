@@ -20,7 +20,7 @@ from django.urls import path, include
 # -------------------------------------------------------
 # Mother app, carries  general pages & logics like dash
 # auth, terms, privacy...
-from app_nova.views import index, auth, api
+from app_nova.views import index, auth, api, teams
 # -------------------------------------
 
 urlpatterns = [
@@ -38,7 +38,12 @@ urlpatterns += [
     path("api/u/profile/data", api.profile_data, name="profile_data"),
     path("api/u/profile/update", api.update_profile, name="update_profile"),
     path("api/u/profile/reset", api.reset_profile, name="reset_profile"),
+
+    path("api/u/team/create", api.create_team, name="create_team"),
+    path("api/u/team/update", api.update_team, name="update_team"),
+    path("api/u/team/delete", api.delete_team, name="delete_team"),
 ]
+
 
 urlpatterns += [
     path('', index.index_home, name='index_home'),
@@ -46,6 +51,8 @@ urlpatterns += [
     path("login/", auth.login_html, name="login_html"),
     path("register/", auth.register_html, name="register_html"),
     path("u/dashboard/", index.dashboard, name="dashboard"),
+    path("u/team/list/", teams.team_list, name="team_list"),
+    path("u/team/dashboard/", teams.team_dashboard, name="team_dashboard"),
 ]
 
 

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Teams — Esports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <script>
+        (function () {
+            var stored = localStorage.getItem("theme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .list-main {
+            padding-top: 2.5rem;
+            padding-bottom: 4.5rem;
+        }
+
+        .list-banner {
+            padding: 1.85rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        @media (min-width: 720px) {
+            .list-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 2.15rem;
+            }
+        }
+
+        .list-banner h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-top: 0.45rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .banner-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            padding: 1rem 1.25rem;
+            border-radius: calc(var(--radius) + 0.25rem);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            margin-bottom: 1.85rem;
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .filter-pill {
+            padding: 0.42rem 0.9rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background-color: var(--background);
+            color: var(--muted-foreground);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .filter-pill:hover {
+            color: var(--foreground);
+            border-color: var(--primary);
+        }
+
+        .filter-pill.is-active {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .search-input {
+            min-width: 14.5rem;
+            border-radius: 9999px;
+            border: 1.5px solid var(--input);
+            background-color: var(--background);
+            color: var(--foreground);
+            padding: 0.55rem 1.05rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: border-color 0.16s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Attractive Team Cards Grid */
+        .all-teams-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.4rem;
+        }
+
+        @media (min-width: 640px) {
+            .all-teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1040px) {
+            .all-teams-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .team-card {
+            border-radius: calc(var(--radius) + 0.35rem);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        /* Visual Banner Header with team_icon or Game-Type Fallback Image */
+        .team-cover {
+            position: relative;
+            height: 11.25rem;
+            margin: 0.5rem 0.5rem 0 0.5rem;
+            border-radius: calc(var(--radius) - 0.05rem);
+            overflow: hidden;
+            background-color: var(--secondary);
+        }
+
+        .team-cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .team-card:hover .team-cover-img {
+            transform: scale(1.06);
+        }
+
+        .team-cover-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(17, 16, 20, 0.15) 0%, rgba(17, 16, 20, 0.88) 100%);
+            z-index: 1;
+        }
+
+        .team-cover-top {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            right: 0.75rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .team-cover-top .chip {
+            color: #f4f1ea;
+            background-color: rgba(24, 21, 18, 0.62);
+            border-color: rgba(244, 241, 234, 0.25);
+        }
+
+        .team-cover-bottom {
+            position: absolute;
+            left: 0.9rem;
+            right: 0.9rem;
+            bottom: 0.8rem;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            gap: 0.75rem;
+            color: #f4f1ea;
+        }
+
+        .team-badge {
+            width: 2.65rem;
+            height: 2.65rem;
+            border-radius: 0.85rem;
+            border: 1.5px solid rgba(244, 241, 234, 0.32);
+            background-color: rgba(24, 21, 18, 0.72);
+            color: #f4f1ea;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .team-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .team-title-wrap {
+            min-width: 0;
+        }
+
+        .team-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: #f4f1ea;
+            overflow-wrap: anywhere;
+        }
+
+        .team-captain-sub {
+            font-size: 0.8rem;
+            color: rgba(244, 241, 234, 0.82);
+            margin-top: 0.15rem;
+        }
+
+        /* Card Body & Muted Join Action */
+        .team-body {
+            padding: 1.1rem 1.25rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .team-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem 0.9rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 0.9rem;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            font-size: 0.83rem;
+        }
+
+        .team-meta-item span {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted-foreground);
+        }
+
+        .team-meta-item strong {
+            font-weight: 700;
+            color: var(--foreground);
+            overflow-wrap: anywhere;
+        }
+
+        .team-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        .muted-join-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.58rem 1.15rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background-color: var(--secondary);
+            color: var(--muted-foreground);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .muted-join-btn:hover {
+            background-color: var(--accent);
+            color: var(--foreground);
+            border-color: var(--primary);
+        }
+
+        .share-code-link {
+            background: none;
+            border: none;
+            padding: 0.3rem 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .share-code-link:hover {
+            color: var(--foreground);
+        }
+
+        .empty-state {
+            padding: 2.5rem;
+            text-align: center;
+            border-radius: calc(var(--radius) + 0.35rem);
+            grid-column: 1 / -1;
+        }
+
+        .coming-soon-box {
+            padding: 1rem 1.15rem;
+            border-radius: 1rem;
+            background-color: var(--accent);
+            border: 1px solid var(--border);
+            color: var(--accent-foreground);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        /* Toast Notification (Auto-sized up to viewport, dedicated .toast-msg element) */
+        .toast-region {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.65rem;
+            width: fit-content;
+            max-width: calc(100vw - 2rem);
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: max-content;
+            max-width: calc(100vw - 2rem);
+            box-sizing: border-box;
+            padding: 0.9rem 1.05rem;
+            border-radius: 1rem;
+            background-color: var(--card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(16px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .toast-item.is-shown {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-item.toast-success {
+            border-color: var(--accent-foreground);
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+            max-width: calc(100vw - 7.5rem);
+        }
+
+        .toast-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--foreground);
+            overflow-wrap: break-word;
+        }
+
+        .toast-msg {
+            font-size: 0.86rem;
+            line-height: 1.35;
+            color: var(--muted-foreground);
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0.15rem 0.25rem;
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        .toast-close:hover {
+            color: var(--foreground);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="arena-grid" aria-hidden="true"></div>
+
+    <header class="navbar glass">
+        <div class="container navbar-inner">
+            <a href="/" class="brand" aria-label="Esports Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 12h4m-2-2v4m7-1h.01M18 11h.01" />
+                        <rect x="2" y="6" width="20" height="12" rx="6" />
+                    </svg>
+                </span>
+                <span class="brand-name">Esports</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/u/team/dashboard/">My Teams</a>
+                <a href="/u/team/list/">All Teams</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" id="theme-toggle" class="btn btn-glass btn-pill btn-md" aria-label="Toggle theme">
+                    <svg id="theme-icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg id="theme-icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span id="theme-label">Dark</span>
+                </button>
+
+                <a href="/u/team/dashboard/" class="btn btn-primary btn-pill btn-md">My Teams</a>
+
+                <button type="button" id="menu-toggle" class="btn btn-glass btn-pill btn-md mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav" class="mobile-nav glass" hidden>
+            <div class="container mobile-nav-inner">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/u/team/dashboard/">My Teams</a>
+                <a href="/u/team/list/">All Teams</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="list-main">
+        <div class="container">
+            <section class="glass-card list-banner">
+                <div>
+                    <span class="chip glass">Squad Directory</span>
+                    <h1>Explore Teams</h1>
+                    <p class="muted">Browse active squads by game, inspect captains, and request to join.</p>
+                </div>
+                <div class="banner-actions">
+                    <span class="chip glass" id="visible-teams-count">{{ teams|length }} Team{% if teams|length != 1%}s{% endif %}</span>
+                    <a href="/u/team/dashboard/" class="btn btn-primary btn-pill btn-md">Manage My Teams</a>
+                </div>
+            </section>
+
+            <div class="glass-card filter-bar">
+                <div class="filter-pills" id="game-filter-pills">
+                    <button type="button" class="filter-pill is-active" data-game="ALL">ALL</button>
+                    <button type="button" class="filter-pill" data-game="PES">PES</button>
+                    <button type="button" class="filter-pill" data-game="COD">COD</button>
+                    <button type="button" class="filter-pill" data-game="PUBG">PUBG</button>
+                    <button type="button" class="filter-pill" data-game="FIFA">FIFA</button>
+                    <button type="button" class="filter-pill" data-game="VALORANT">VALORANT</button>
+                    <button type="button" class="filter-pill" data-game="FORTNITE">FORTNITE</button>
+                    <button type="button" class="filter-pill" data-game="APEX">APEX</button>
+                    <button type="button" class="filter-pill" data-game="OTHER">OTHER</button>
+                </div>
+
+                <input type="search" id="team-search" class="search-input" placeholder="Search team or captain..."
+                    aria-label="Search teams">
+            </div>
+
+            <section id="all-teams-grid" class="all-teams-grid" aria-label="Teams List">
+                {% for team in teams %}
+                <article class="glass-card team-card" data-team-id="{{ team.id }}" data-game-type="{{ team.game_type }}"
+                    data-search="{{ team.name|lower }} {{ team.game_type|lower }} {{ team.captain.username|lower }} {{ team.creator.username|lower }}">
+                    <div>
+                        <div class="team-cover">
+                            <img class="team-cover-img js-team-art"
+                                src="{% if team.team_icon %}{{ team.team_icon }}{% endif %}"
+                                data-team-icon="{% if team.team_icon %}{{ team.team_icon }}{% endif %}"
+                                data-game-type="{{ team.game_type }}" alt="{{ team.name }} banner">
+                            <div class="team-cover-scrim"></div>
+
+                            <div class="team-cover-top">
+                                <span class="chip glass">{{ team.game_type }}</span>
+                                <span class="chip glass">Squad</span>
+                            </div>
+
+                            <div class="team-cover-bottom">
+                                <div class="team-badge">
+                                    {% if team.team_icon %}
+                                    <img src="{{ team.team_icon }}" alt="{{ team.name }} icon" class="js-badge-img">
+                                    {% else %}
+                                    <span>{{ team.name|slice:":2"|upper }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="team-title-wrap">
+                                    <h2 class="team-name">{{ team.name }}</h2>
+                                    <div class="team-captain-sub">Captain: {{ team.captain.username }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="team-body">
+                            <div class="team-meta">
+                                <div class="team-meta-item">
+                                    <span>Creator</span>
+                                    <strong>{{ team.creator.username }}</strong>
+                                </div>
+                                <div class="team-meta-item">
+                                    <span>Formed</span>
+                                    <strong class="js-format-date" data-iso="{{ team.created_at|date:'c' }}">{{
+                                        team.created_at }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="team-footer-row">
+                                <button type="button" class="muted-join-btn js-join-team"
+                                    data-team-name="{{ team.name }}" data-game-type="{{ team.game_type }}">
+                                    <span>Join</span>
+                                </button>
+
+                                <button type="button" class="share-code-link" data-copy-code="{{ team.team_code }}"
+                                    title="Copy invite code to share">
+                                    Share code
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="glass-card empty-state">
+                    <h3>No teams available yet</h3>
+                    <p class="muted" style="margin-bottom: 1rem;">Create the first squad on your teams dashboard to get
+                        started.</p>
+                    <a href="/u/team/dashboard/" class="btn btn-primary btn-pill btn-md">Create a Team</a>
+                </div>
+                {% endfor %}
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-left">
+                <strong>Esports</strong>
+                <span class="muted">Find teammates by game and host small scrims.</span>
+            </div>
+            <div class="footer-right">
+                <a href="/">Home</a>
+                <a href="/u/team/dashboard/">My Teams</a>
+                <a href="/u/dashboard/">Dashboard</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Coming Soon Drawer Panel -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="info-drawer" class="info-drawer glass" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
+        hidden>
+        <div id="drawer-drag-handle" class="drawer-handle-area" title="Drag to resize or dismiss">
+            <span class="drawer-pill" aria-hidden="true"></span>
+        </div>
+
+        <div class="drawer-header">
+            <div>
+                <span id="drawer-kicker" class="drawer-kicker">Coming Soon</span>
+                <h2 id="drawer-title">Join Team</h2>
+            </div>
+            <button type="button" id="close-drawer-btn" class="btn btn-glass btn-pill btn-md" aria-label="Close panel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="drawer-body" class="drawer-body">
+            <div class="coming-soon-box">Coming soon — joining teams directly from the directory is currently in
+                development.</div>
+            <p id="drawer-summary" class="muted"></p>
+            <ul id="drawer-points" class="drawer-list"></ul>
+            <div class="drawer-actions">
+                <button type="button" id="drawer-done-btn" class="btn btn-primary btn-pill btn-lg btn-full">Got
+                    It</button>
+            </div>
+        </div>
+    </aside>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/css/base.js"></script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var themeToggle = document.getElementById("theme-toggle");
+            var themeLabel = document.getElementById("theme-label");
+            var sunIcon = document.getElementById("theme-icon-sun");
+            var moonIcon = document.getElementById("theme-icon-moon");
+
+            function syncThemeUI() {
+                var current = root.getAttribute("data-theme") || "light";
+                var isDark = current === "dark";
+                themeLabel.textContent = isDark ? "Light" : "Dark";
+                sunIcon.classList.toggle("hidden", !isDark);
+                moonIcon.classList.toggle("hidden", isDark);
+            }
+
+            syncThemeUI();
+
+            themeToggle.addEventListener("click", function () {
+                var current = root.getAttribute("data-theme") || "light";
+                var next = current === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
+                localStorage.setItem("theme", next);
+                syncThemeUI();
+            });
+
+            var menuToggle = document.getElementById("menu-toggle");
+            var mobileNav = document.getElementById("mobile-nav");
+            menuToggle.addEventListener("click", function () {
+                var open = !mobileNav.hasAttribute("hidden");
+                if (open) {
+                    mobileNav.setAttribute("hidden", "");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                } else {
+                    mobileNav.removeAttribute("hidden");
+                    menuToggle.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            var progressBar = document.getElementById("scroll-progress");
+            function updateScrollProgress() {
+                var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+                var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + "%";
+            }
+            window.addEventListener("scroll", updateScrollProgress, { passive: true });
+            updateScrollProgress();
+
+            // Default game artwork fallback map based on game_type when team_icon is empty or fails to load
+            var GAME_FALLBACK_IMAGES = {
+                PES: "https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTz5m7DKU_63iSkeL5_sABlV9zsAf0rMgvPNxvrYhM0R4n1iEjwun9vJuAzrRPgEwD-Yg5CG8s109CiR7c",
+                FIFA: "https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcTz5m7DKU_63iSkeL5_sABlV9zsAf0rMgvPNxvrYhM0R4n1iEjwun9vJuAzrRPgEwD-Yg5CG8s109CiR7c",
+                COD: "https://cdn.oneesports.gg/wp-content/uploads/2023/11/X8-VR-site-1024x576.jpg",
+                VALORANT: "https://cdn.oneesports.gg/wp-content/uploads/2023/11/X8-VR-site-1024x576.jpg",
+                PUBG: "https://i.redd.it/l3kchpabp65h1.jpg",
+                FORTNITE: "https://i.redd.it/l3kchpabp65h1.jpg",
+                APEX: "https://traxion.gg/wp-content/uploads/2024/11/Rocket-League-Season-17-Neo-Tokyo-Arcade-arena-1024x576.jpg",
+                OTHER: "https://traxion.gg/wp-content/uploads/2024/11/Rocket-League-Season-17-Neo-Tokyo-Arcade-arena-1024x576.jpg"
+            };
+
+            function getGameImage(gameType) {
+                var key = (gameType || "OTHER").toUpperCase();
+                return GAME_FALLBACK_IMAGES[key] || GAME_FALLBACK_IMAGES.OTHER;
+            }
+
+            document.querySelectorAll(".js-team-art").forEach(function (img) {
+                var customIcon = (img.getAttribute("data-team-icon") || "").trim();
+                var gameType = img.getAttribute("data-game-type") || "OTHER";
+                var fallbackUrl = getGameImage(gameType);
+
+                if (customIcon) {
+                    img.src = customIcon;
+                    img.addEventListener("error", function () {
+                        img.src = fallbackUrl;
+                    }, { once: true });
+                } else {
+                    img.src = fallbackUrl;
+                }
+            });
+
+            document.querySelectorAll(".js-badge-img").forEach(function (badgeImg) {
+                badgeImg.addEventListener("error", function () {
+                    var badge = badgeImg.parentElement;
+                    var card = badge ? badge.closest(".team-card") : null;
+                    var nameEl = card ? card.querySelector(".team-name") : null;
+                    var initials = ((nameEl ? nameEl.textContent : "TM").trim().slice(0, 2) || "TM").toUpperCase();
+                    if (badge) badge.innerHTML = "<span>" + initials + "</span>";
+                }, { once: true });
+            });
+
+            function formatFriendlyDate(raw) {
+                if (!raw) return "—";
+                var d = new Date(raw);
+                if (Number.isNaN(d.getTime())) return raw;
+                return new Intl.DateTimeFormat(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric"
+                }).format(d);
+            }
+
+            document.querySelectorAll(".js-format-date").forEach(function (el) {
+                var iso = el.getAttribute("data-iso") || el.textContent;
+                el.textContent = formatFriendlyDate(iso);
+            });
+
+            // Toast helper with dedicated .toast-title and .toast-msg elements
+            var toastRegion = document.getElementById("toast-region");
+            function showToast(title, detail) {
+                var toast = document.createElement("div");
+                toast.className = "toast-item toast-success";
+
+                var iconWrap = document.createElement("span");
+                iconWrap.className = "toast-icon";
+                iconWrap.setAttribute("aria-hidden", "true");
+                iconWrap.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>';
+
+                var contentWrap = document.createElement("div");
+                contentWrap.className = "toast-content";
+
+                var titleEl = document.createElement("div");
+                titleEl.className = "toast-title";
+                titleEl.textContent = title;
+
+                var msgEl = document.createElement("div");
+                msgEl.className = "toast-msg";
+                msgEl.textContent = detail;
+
+                contentWrap.appendChild(titleEl);
+                contentWrap.appendChild(msgEl);
+
+                var closeBtn = document.createElement("button");
+                closeBtn.type = "button";
+                closeBtn.className = "toast-close";
+                closeBtn.setAttribute("aria-label", "Dismiss notification");
+                closeBtn.innerHTML = "&times;";
+
+                function dismiss() {
+                    toast.classList.remove("is-shown");
+                    setTimeout(function () {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 240);
+                }
+
+                closeBtn.addEventListener("click", dismiss);
+
+                toast.appendChild(iconWrap);
+                toast.appendChild(contentWrap);
+                toast.appendChild(closeBtn);
+                toastRegion.appendChild(toast);
+
+                requestAnimationFrame(function () {
+                    toast.classList.add("is-shown");
+                });
+                setTimeout(dismiss, 4500);
+            }
+
+            // Coming Soon Drawer for Join button
+            var drawer = document.getElementById("info-drawer");
+            var backdrop = document.getElementById("drawer-backdrop");
+            var closeBtn = document.getElementById("close-drawer-btn");
+            var doneBtn = document.getElementById("drawer-done-btn");
+            var handle = document.getElementById("drawer-drag-handle");
+            var drawerKicker = document.getElementById("drawer-kicker");
+            var drawerTitle = document.getElementById("drawer-title");
+            var drawerSummary = document.getElementById("drawer-summary");
+            var drawerPoints = document.getElementById("drawer-points");
+
+            function openJoinSoonDrawer(teamName, gameType) {
+                drawerKicker.textContent = (gameType || "Squad") + " · Coming Soon";
+                drawerTitle.textContent = "Join " + (teamName || "Team");
+                drawerSummary.textContent = "Coming soon — direct team join requests for " + (teamName || "this squad") + " are being rolled out.";
+                drawerPoints.innerHTML = "";
+                [
+                    "Squad membership requests and captain approvals are coming soon.",
+                    "You can still share the team invite code with teammates in the meantime."
+                ].forEach(function (text) {
+                    var li = document.createElement("li");
+                    li.textContent = text;
+                    drawerPoints.appendChild(li);
+                });
+
+                drawer.style.transform = "";
+                drawer.removeAttribute("hidden");
+                backdrop.removeAttribute("hidden");
+                requestAnimationFrame(function () {
+                    drawer.classList.add("is-open");
+                    backdrop.classList.add("is-open");
+                });
+            }
+
+            function closeDrawer() {
+                drawer.classList.remove("is-open");
+                backdrop.classList.remove("is-open");
+                drawer.style.transform = "";
+                setTimeout(function () {
+                    if (!drawer.classList.contains("is-open")) {
+                        drawer.setAttribute("hidden", "");
+                        backdrop.setAttribute("hidden", "");
+                    }
+                }, 260);
+            }
+
+            closeBtn.addEventListener("click", closeDrawer);
+            doneBtn.addEventListener("click", closeDrawer);
+            backdrop.addEventListener("click", closeDrawer);
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && !drawer.hasAttribute("hidden")) {
+                    closeDrawer();
+                }
+            });
+
+            var dragging = false;
+            var startX = 0;
+            var startY = 0;
+            var delta = 0;
+
+            function isDesktopDrawer() {
+                return window.matchMedia("(min-width: 900px)").matches;
+            }
+
+            handle.addEventListener("pointerdown", function (e) {
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                delta = 0;
+                drawer.style.transition = "none";
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener("pointermove", function (e) {
+                if (!dragging) return;
+                if (isDesktopDrawer()) {
+                    delta = Math.max(0, e.clientX - startX);
+                    drawer.style.transform = "translateX(" + delta + "px)";
+                } else {
+                    delta = Math.max(0, e.clientY - startY);
+                    drawer.style.transform = "translateY(" + delta + "px)";
+                }
+            });
+
+            function endDrag() {
+                if (!dragging) return;
+                dragging = false;
+                drawer.style.transition = "";
+                if (delta > 110) {
+                    closeDrawer();
+                } else {
+                    drawer.style.transform = "";
+                }
+                delta = 0;
+            }
+
+            handle.addEventListener("pointerup", endDrag);
+            handle.addEventListener("pointercancel", endDrag);
+
+            // Card actions: muted Join opens Coming Soon drawer; subtle Share code copies invite code
+            document.getElementById("all-teams-grid").addEventListener("click", function (e) {
+                var joinBtn = e.target.closest(".js-join-team");
+                if (joinBtn) {
+                    openJoinSoonDrawer(
+                        joinBtn.getAttribute("data-team-name"),
+                        joinBtn.getAttribute("data-game-type")
+                    );
+                    return;
+                }
+
+                var shareBtn = e.target.closest("[data-copy-code]");
+                if (shareBtn) {
+                    var code = shareBtn.getAttribute("data-copy-code");
+                    if (code && navigator.clipboard) {
+                        navigator.clipboard.writeText(code).catch(function () { });
+                    }
+                    showToast("Invite Code Copied", "Share code " + code + " with teammates.");
+                }
+            });
+
+            // Filter by game_type & search query
+            var activeGame = "ALL";
+            var searchInput = document.getElementById("team-search");
+            var visibleCountEl = document.getElementById("visible-teams-count");
+            var cards = Array.prototype.slice.call(document.querySelectorAll("#all-teams-grid .team-card"));
+
+            function applyFilters() {
+                var q = (searchInput.value || "").trim().toLowerCase();
+                var shown = 0;
+                cards.forEach(function (card) {
+                    var g = (card.getAttribute("data-game-type") || "").toUpperCase();
+                    var hay = card.getAttribute("data-search") || "";
+                    var matchGame = activeGame === "ALL" || g === activeGame;
+                    var matchSearch = !q || hay.indexOf(q) !== -1;
+                    var visible = matchGame && matchSearch;
+                    card.hidden = !visible;
+                    if (visible) shown += 1;
+                });
+                if (cards.length > 0) {
+                    visibleCountEl.textContent = shown + " Team" + (shown === 1 ? "" : "s");
+                }
+            }
+
+            document.querySelectorAll("#game-filter-pills .filter-pill").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll("#game-filter-pills .filter-pill").forEach(function (b) {
+                        b.classList.remove("is-active");
+                    });
+                    btn.classList.add("is-active");
+                    activeGame = (btn.getAttribute("data-game") || "ALL").toUpperCase();
+                    applyFilters();
+                });
+            });
+
+            searchInput.addEventListener("input", applyFilters);
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Teams — Esports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <script>
+        (function () {
+            var stored = localStorage.getItem("theme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .teams-main {
+            padding-top: 2.5rem;
+            padding-bottom: 4.25rem;
+        }
+
+        .teams-header-card {
+            padding: 1.75rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 720px) {
+            .teams-header-card {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 2rem;
+            }
+        }
+
+        .teams-header-card h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-top: 0.45rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .header-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .teams-dash-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 980px) {
+            .teams-dash-grid {
+                grid-template-columns: 23rem 1fr;
+                gap: 2.25rem;
+            }
+        }
+
+        .create-card {
+            padding: 1.75rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+        }
+
+        @media (min-width: 980px) {
+            .create-card {
+                position: sticky;
+                top: 5.75rem;
+            }
+        }
+
+        .create-card h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-top: 0.45rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .team-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.05rem;
+            margin-top: 1.1rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .field-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .classy-input,
+        .classy-select {
+            width: 100%;
+            border-radius: 0.95rem;
+            border: 1.5px solid var(--input);
+            background-color: var(--background);
+            color: var(--foreground);
+            padding: 0.8rem 1rem;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .classy-input:hover,
+        .classy-select:hover {
+            border-color: var(--muted-foreground);
+        }
+
+        .classy-input:focus,
+        .classy-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--card);
+        }
+
+        .roster-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            min-width: 0;
+        }
+
+        .roster-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .roster-head h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .managed-teams-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .managed-teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .team-card {
+            padding: 1.45rem;
+            border-radius: calc(var(--radius) + 0.3rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+        }
+
+        .team-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .team-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 0;
+        }
+
+        .team-icon-box {
+            width: 2.85rem;
+            height: 2.85rem;
+            border-radius: 0.9rem;
+            border: 1.5px solid var(--border);
+            background-color: var(--secondary);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .team-icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .team-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            overflow-wrap: anywhere;
+        }
+
+        .team-code-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.68rem;
+            border-radius: 9999px;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--foreground);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .team-code-pill:hover {
+            border-color: var(--primary);
+            background-color: var(--accent);
+        }
+
+        .team-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem 0.9rem;
+            padding: 0.8rem 0.9rem;
+            border-radius: 0.9rem;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            font-size: 0.84rem;
+        }
+
+        .team-meta-item span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted-foreground);
+        }
+
+        .team-meta-item strong {
+            font-weight: 700;
+            color: var(--foreground);
+            overflow-wrap: anywhere;
+        }
+
+        .team-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+
+        .empty-state {
+            padding: 2.25rem;
+            text-align: center;
+            border-radius: calc(var(--radius) + 0.3rem);
+        }
+
+        .empty-state h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+        }
+
+        #status-message {
+            font-size: 0.92rem;
+            font-weight: 600;
+            min-height: 1.25rem;
+            overflow-wrap: anywhere;
+        }
+
+        #status-message.success {
+            color: var(--accent-foreground);
+        }
+
+        #status-message.error {
+            color: var(--destructive);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-spinner {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin-btn 0.7s linear infinite;
+        }
+
+        @keyframes spin-btn {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-pulse-anim {
+            animation: btn-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes btn-pop {
+            0% {
+                transform: scale(1);
+            }
+
+            45% {
+                transform: scale(0.96);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Edit Modal & Confirm Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(17, 16, 20, 0.56);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            width: min(29rem, 100%);
+            padding: 1.65rem;
+            border-radius: calc(var(--radius) + 0.35rem);
+            background-color: var(--card);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(12px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+
+        .modal-backdrop.is-open .modal-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+        }
+
+        .modal-close-btn:hover {
+            color: var(--foreground);
+        }
+
+        .modal-text {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: var(--muted-foreground);
+            margin-bottom: 1.35rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Toast Notification (Auto-sized up to viewport, dedicated .toast-msg element) */
+        .toast-region {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.65rem;
+            width: fit-content;
+            max-width: calc(100vw - 2rem);
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: max-content;
+            max-width: calc(100vw - 2rem);
+            box-sizing: border-box;
+            padding: 0.9rem 1.05rem;
+            border-radius: 1rem;
+            background-color: var(--card);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1.5px solid var(--border);
+            color: var(--foreground);
+            transform: translateY(16px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .toast-item.is-shown {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-item.toast-success {
+            border-color: var(--accent-foreground);
+        }
+
+        .toast-item.toast-error {
+            border-color: var(--destructive);
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+
+        .toast-success .toast-icon {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--destructive);
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+            max-width: calc(100vw - 7.5rem);
+        }
+
+        .toast-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--foreground);
+            overflow-wrap: break-word;
+        }
+
+        .toast-msg {
+            font-size: 0.86rem;
+            line-height: 1.35;
+            color: var(--muted-foreground);
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0.15rem 0.25rem;
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        .toast-close:hover {
+            color: var(--foreground);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="arena-grid" aria-hidden="true"></div>
+
+    <header class="navbar glass">
+        <div class="container navbar-inner">
+            <a href="/" class="brand" aria-label="Esports Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 12h4m-2-2v4m7-1h.01M18 11h.01" />
+                        <rect x="2" y="6" width="20" height="12" rx="6" />
+                    </svg>
+                </span>
+                <span class="brand-name">Esports</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/u/team/u/dashboard/">My Teams</a>
+                <a href="/u/team/list/">All Teams</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" id="theme-toggle" class="btn btn-glass btn-pill btn-md" aria-label="Toggle theme">
+                    <svg id="theme-icon-sun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg id="theme-icon-moon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span id="theme-label">Dark</span>
+                </button>
+
+                <a href="/u/team/list/" class="btn btn-outline btn-pill btn-md">Browse Teams</a>
+
+                <button type="button" id="menu-toggle" class="btn btn-glass btn-pill btn-md mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav" class="mobile-nav glass" hidden>
+            <div class="container mobile-nav-inner">
+                <a href="/u/dashboard/">Dashboard</a>
+                <a href="/u/team/u/dashboard/">My Teams</a>
+                <a href="/u/team/list/">All Teams</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="teams-main">
+        <div class="container">
+            <section class="glass-card teams-header-card">
+                <div>
+                    <span class="chip glass">Teams Hub</span>
+                    <h1>My Teams Dashboard</h1>
+                    <p class="muted">Create a new squad or manage teams where you are captain or creator.</p>
+                </div>
+                <div class="header-cta-group">
+                    <a href="/u/team/list/" class="btn btn-glass btn-pill btn-md">All Teams</a>
+                    <a href="/u/dashboard/" class="btn btn-outline btn-pill btn-md">Player Hub</a>
+                </div>
+            </section>
+
+            <div class="teams-dash-grid">
+                <!-- Create Team Form -->
+                <aside class="glass-card create-card">
+                    <span class="chip glass">New Squad</span>
+                    <h2>Create Team</h2>
+                    <p class="muted" style="font-size: 0.9rem;">You will be set as captain and creator automatically.
+                    </p>
+
+                    <form id="create-team-form" class="team-form">
+                        <div class="field-group">
+                            <label for="team-name">Team Name</label>
+                            <input type="text" id="team-name" name="name" class="classy-input"
+                                placeholder="e.g. Kisii Strikers" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="team-game-type">Game Type</label>
+                            <select id="team-game-type" name="game_type" class="classy-select" required>
+                                {% for code, label in game_choices %}
+                                <option value="{{ code }}">{{ label }}</option>
+                                {% empty %}
+                                <option value="PES">PES</option>
+                                <option value="COD">Call of Duty</option>
+                                <option value="PUBG">PUBG</option>
+                                <option value="FIFA">FIFA</option>
+                                <option value="VALORANT">VALORANT</option>
+                                <option value="FORTNITE">FORTNITE</option>
+                                <option value="APEX">APEX</option>
+                                <option value="OTHER">OTHER</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" id="create-team-btn"
+                            class="btn btn-primary btn-pill btn-lg btn-full submit-btn">
+                            <span id="create-spinner" class="btn-spinner hidden" aria-hidden="true"></span>
+                            <span id="create-btn-text">Create Team</span>
+                        </button>
+                    </form>
+
+                    <p id="status-message" style="margin-top: 0.85rem;"></p>
+                </aside>
+
+                <!-- Teams Where User Is Captain or Creator -->
+                <section class="roster-section" aria-label="Managed Teams">
+                    <div class="roster-head">
+                        <div>
+                            <span class="section-kicker">Captain &amp; Creator</span>
+                            <h2>Your Managed Teams</h2>
+                        </div>
+                        <span class="chip glass" id="managed-count">{{ teams|length }} Team{% if teams|length != 1 %}s{%endif %}</span>
+                    </div>
+
+                    <div id="managed-teams-grid" class="managed-teams-grid">
+                        {% for team in teams %}
+                        <article class="glass-card team-card" data-team-id="{{ team.id }}"
+                            data-team-name="{{ team.name }}" data-team-game="{{ team.game_type }}"
+                            data-team-code="{{ team.team_code }}">
+                            <div>
+                                <div class="team-card-top">
+                                    <div class="team-identity">
+                                        <div class="team-icon-box">
+                                            {% if team.team_icon %}
+                                            <img src="{{ team.team_icon }}" alt="{{ team.name }} icon">
+                                            {% else %}
+                                            <span>{{ team.name|slice:":2"|upper }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <div class="team-name">{{ team.name }}</div>
+                                            <span class="chip glass" style="margin-top: 0.3rem;">{{ team.game_type
+                                                }}</span>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" class="team-code-pill" data-copy-code="{{ team.team_code }}"
+                                        title="Copy invite code">
+                                        <span>#{{ team.team_code }}</span>
+                                    </button>
+                                </div>
+
+                                <div class="team-meta" style="margin-top: 1rem;">
+                                    <div class="team-meta-item">
+                                        <span>Captain</span>
+                                        <strong>{{ team.captain.username }}</strong>
+                                    </div>
+                                    <div class="team-meta-item">
+                                        <span>Creator</span>
+                                        <strong>{{ team.creator.username }}</strong>
+                                    </div>
+                                    <div class="team-meta-item">
+                                        <span>Created</span>
+                                        <strong class="js-format-date" data-iso="{{ team.created_at|date:'c' }}">{{
+                                            team.created_at }}</strong>
+                                    </div>
+                                    <div class="team-meta-item">
+                                        <span>Updated</span>
+                                        <strong class="js-format-date" data-iso="{{ team.updated_at|date:'c' }}">{{
+                                            team.updated_at }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="team-card-actions">
+                                <button type="button" class="btn btn-outline btn-pill btn-md js-edit-team">Edit</button>
+                                <button type="button" class="btn btn-glass btn-pill btn-md js-delete-team"
+                                    style="color: var(--destructive);">Delete</button>
+                            </div>
+                        </article>
+                        {% empty %}
+                        <div class="glass-card empty-state" id="empty-teams-state" style="grid-column: 1 / -1;">
+                            <h3>No managed teams yet</h3>
+                            <p class="muted">Create your first team using the form to become its captain and creator.
+                            </p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-left">
+                <strong>Esports</strong>
+                <span class="muted">Find teammates by game and host small scrims.</span>
+            </div>
+            <div class="footer-right">
+                <a href="/">Home</a>
+                <a href="/u/team/list/">All Teams</a>
+                <a href="/u/dashboard/">Dashboard</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Edit Team Modal -->
+    <div id="edit-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="edit-modal-title" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="edit-modal-title">Edit Team</h3>
+                <button type="button" id="edit-modal-close" class="modal-close-btn"
+                    aria-label="Close modal">&times;</button>
+            </div>
+
+            <form id="edit-team-form" class="team-form" style="margin-top: 0;">
+                <input type="hidden" id="edit-team-id">
+
+                <div class="field-group">
+                    <label for="edit-team-name">Team Name</label>
+                    <input type="text" id="edit-team-name" class="classy-input" required>
+                </div>
+
+                <div class="field-group">
+                    <label for="edit-team-game">Game Type</label>
+                    <select id="edit-team-game" class="classy-select" required>
+                        {% for code, label in game_choices %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% empty %}
+                        <option value="PES">PES</option>
+                        <option value="COD">Call of Duty</option>
+                        <option value="PUBG">PUBG</option>
+                        <option value="FIFA">FIFA</option>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="FORTNITE">FORTNITE</option>
+                        <option value="APEX">APEX</option>
+                        <option value="OTHER">OTHER</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="edit-modal-cancel" class="btn btn-glass btn-pill btn-md">Cancel</button>
+                    <button type="submit" id="save-edit-btn" class="btn btn-primary btn-pill btn-md submit-btn">
+                        <span id="save-edit-spinner" class="btn-spinner hidden" aria-hidden="true"></span>
+                        <span id="save-edit-text">Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="confirm-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+        hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="confirm-title">Delete Team</h3>
+                <button type="button" id="confirm-close" class="modal-close-btn"
+                    aria-label="Close modal">&times;</button>
+            </div>
+            <p id="confirm-message" class="modal-text">Are you sure you want to delete this team?</p>
+            <div class="modal-actions">
+                <button type="button" id="confirm-cancel-btn" class="btn btn-glass btn-pill btn-md">Cancel</button>
+                <button type="button" id="confirm-ok-btn" class="btn btn-primary btn-pill btn-md"
+                    style="background-color: var(--destructive); border-color: var(--destructive);">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var themeToggle = document.getElementById("theme-toggle");
+            var themeLabel = document.getElementById("theme-label");
+            var sunIcon = document.getElementById("theme-icon-sun");
+            var moonIcon = document.getElementById("theme-icon-moon");
+
+            function syncThemeUI() {
+                var current = root.getAttribute("data-theme") || "light";
+                var isDark = current === "dark";
+                themeLabel.textContent = isDark ? "Light" : "Dark";
+                sunIcon.classList.toggle("hidden", !isDark);
+                moonIcon.classList.toggle("hidden", isDark);
+            }
+
+            syncThemeUI();
+
+            themeToggle.addEventListener("click", function () {
+                var current = root.getAttribute("data-theme") || "light";
+                var next = current === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
+                localStorage.setItem("theme", next);
+                syncThemeUI();
+            });
+
+            var menuToggle = document.getElementById("menu-toggle");
+            var mobileNav = document.getElementById("mobile-nav");
+            menuToggle.addEventListener("click", function () {
+                var open = !mobileNav.hasAttribute("hidden");
+                if (open) {
+                    mobileNav.setAttribute("hidden", "");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                } else {
+                    mobileNav.removeAttribute("hidden");
+                    menuToggle.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            var progressBar = document.getElementById("scroll-progress");
+            function updateScrollProgress() {
+                var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+                var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + "%";
+            }
+            window.addEventListener("scroll", updateScrollProgress, { passive: true });
+            updateScrollProgress();
+
+            // CSRF token from browser cookies
+            function getCookie(name) {
+                var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
+                return match ? decodeURIComponent(match[1]) : "";
+            }
+
+            function formatFriendlyDate(raw) {
+                if (!raw) return "Just now";
+                var d = new Date(raw);
+                if (Number.isNaN(d.getTime())) return raw;
+                return new Intl.DateTimeFormat(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric"
+                }).format(d);
+            }
+
+            document.querySelectorAll(".js-format-date").forEach(function (el) {
+                var iso = el.getAttribute("data-iso") || el.textContent;
+                el.textContent = formatFriendlyDate(iso);
+            });
+
+            // Toast helper with dedicated .toast-title and .toast-msg elements
+            var toastRegion = document.getElementById("toast-region");
+            function showToast(title, detail, type) {
+                var toast = document.createElement("div");
+                toast.className = "toast-item " + (type === "success" ? "toast-success" : type === "error" ? "toast-error" : "");
+
+                var iconWrap = document.createElement("span");
+                iconWrap.className = "toast-icon";
+                iconWrap.setAttribute("aria-hidden", "true");
+                iconWrap.innerHTML = type === "success"
+                    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>'
+                    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>';
+
+                var contentWrap = document.createElement("div");
+                contentWrap.className = "toast-content";
+
+                var titleEl = document.createElement("div");
+                titleEl.className = "toast-title";
+                titleEl.textContent = title;
+
+                var msgEl = document.createElement("div");
+                msgEl.className = "toast-msg";
+                msgEl.textContent = detail;
+
+                contentWrap.appendChild(titleEl);
+                contentWrap.appendChild(msgEl);
+
+                var closeBtn = document.createElement("button");
+                closeBtn.type = "button";
+                closeBtn.className = "toast-close";
+                closeBtn.setAttribute("aria-label", "Dismiss notification");
+                closeBtn.innerHTML = "&times;";
+
+                function dismiss() {
+                    toast.classList.remove("is-shown");
+                    setTimeout(function () {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 240);
+                }
+
+                closeBtn.addEventListener("click", dismiss);
+
+                toast.appendChild(iconWrap);
+                toast.appendChild(contentWrap);
+                toast.appendChild(closeBtn);
+                toastRegion.appendChild(toast);
+
+                requestAnimationFrame(function () {
+                    toast.classList.add("is-shown");
+                });
+                setTimeout(dismiss, 4500);
+            }
+
+            // Confirm Modal
+            var confirmBackdrop = document.getElementById("confirm-backdrop");
+            var confirmMsgEl = document.getElementById("confirm-message");
+            var confirmOkBtn = document.getElementById("confirm-ok-btn");
+            var confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+            var confirmCloseBtn = document.getElementById("confirm-close");
+            var pendingConfirm = null;
+
+            function openConfirm(message) {
+                if (pendingConfirm) {
+                    pendingConfirm(false);
+                    pendingConfirm = null;
+                }
+                confirmMsgEl.textContent = message;
+                confirmBackdrop.removeAttribute("hidden");
+                requestAnimationFrame(function () {
+                    confirmBackdrop.classList.add("is-open");
+                });
+                return new Promise(function (resolve) {
+                    pendingConfirm = resolve;
+                });
+            }
+
+            function settleConfirm(res) {
+                confirmBackdrop.classList.remove("is-open");
+                setTimeout(function () {
+                    if (!confirmBackdrop.classList.contains("is-open")) {
+                        confirmBackdrop.setAttribute("hidden", "");
+                    }
+                }, 200);
+                if (pendingConfirm) {
+                    var r = pendingConfirm;
+                    pendingConfirm = null;
+                    r(res);
+                }
+            }
+
+            confirmOkBtn.addEventListener("click", function () { settleConfirm(true); });
+            confirmCancelBtn.addEventListener("click", function () { settleConfirm(false); });
+            confirmCloseBtn.addEventListener("click", function () { settleConfirm(false); });
+            confirmBackdrop.addEventListener("click", function (e) {
+                if (e.target === confirmBackdrop) settleConfirm(false);
+            });
+
+            // Edit Modal
+            var editBackdrop = document.getElementById("edit-modal-backdrop");
+            var editForm = document.getElementById("edit-team-form");
+            var editTeamIdInput = document.getElementById("edit-team-id");
+            var editTeamNameInput = document.getElementById("edit-team-name");
+            var editTeamGameSelect = document.getElementById("edit-team-game");
+            var saveEditBtn = document.getElementById("save-edit-btn");
+            var saveEditSpinner = document.getElementById("save-edit-spinner");
+            var saveEditText = document.getElementById("save-edit-text");
+
+            function openEditModal(card) {
+                editTeamIdInput.value = card.getAttribute("data-team-id") || "";
+                editTeamNameInput.value = card.getAttribute("data-team-name") || "";
+                editTeamGameSelect.value = card.getAttribute("data-team-game") || "PES";
+                editBackdrop.removeAttribute("hidden");
+                requestAnimationFrame(function () {
+                    editBackdrop.classList.add("is-open");
+                });
+            }
+
+            function closeEditModal() {
+                editBackdrop.classList.remove("is-open");
+                setTimeout(function () {
+                    if (!editBackdrop.classList.contains("is-open")) {
+                        editBackdrop.setAttribute("hidden", "");
+                    }
+                }, 200);
+            }
+
+            document.getElementById("edit-modal-close").addEventListener("click", closeEditModal);
+            document.getElementById("edit-modal-cancel").addEventListener("click", closeEditModal);
+            editBackdrop.addEventListener("click", function (e) {
+                if (e.target === editBackdrop) closeEditModal();
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                    if (!editBackdrop.hasAttribute("hidden")) closeEditModal();
+                    if (!confirmBackdrop.hasAttribute("hidden")) settleConfirm(false);
+                }
+            });
+
+            var grid = document.getElementById("managed-teams-grid");
+            var countBadge = document.getElementById("managed-count");
+            var statusEl = document.getElementById("status-message");
+
+            function setStatus(msg, type) {
+                statusEl.textContent = msg;
+                statusEl.className = type || "";
+            }
+
+            function syncCount() {
+                var total = grid.querySelectorAll(".team-card").length;
+                countBadge.textContent = total + " Team" + (total === 1 ? "" : "s");
+                var emptyEl = document.getElementById("empty-teams-state");
+                if (total === 0 && !emptyEl) {
+                    var div = document.createElement("div");
+                    div.className = "glass-card empty-state";
+                    div.id = "empty-teams-state";
+                    div.style.gridColumn = "1 / -1";
+                    div.innerHTML = '<h3>No managed teams yet</h3><p class="muted">Create your first team using the form to become its captain and creator.</p>';
+                    grid.appendChild(div);
+                } else if (total > 0 && emptyEl) {
+                    emptyEl.remove();
+                }
+            }
+
+            function buildTeamCard(team) {
+                var initials = ((team.name || "TM").trim().slice(0, 2) || "TM").toUpperCase();
+                var today = formatFriendlyDate(new Date().toISOString());
+                var article = document.createElement("article");
+                article.className = "glass-card team-card";
+                article.setAttribute("data-team-id", team.id);
+                article.setAttribute("data-team-name", team.name);
+                article.setAttribute("data-team-game", team.game_type);
+                article.setAttribute("data-team-code", team.team_code || "");
+
+                var iconHtml = team.team_icon
+                    ? '<img src="' + team.team_icon + '" alt="' + team.name + ' icon">'
+                    : '<span>' + initials + "</span>";
+
+                article.innerHTML =
+                    '<div>' +
+                    '<div class="team-card-top">' +
+                    '<div class="team-identity">' +
+                    '<div class="team-icon-box">' + iconHtml + '</div>' +
+                    '<div>' +
+                    '<div class="team-name"></div>' +
+                    '<span class="chip glass" style="margin-top: 0.3rem;"></span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<button type="button" class="team-code-pill" title="Copy invite code"><span></span></button>' +
+                    '</div>' +
+                    '<div class="team-meta" style="margin-top: 1rem;">' +
+                    '<div class="team-meta-item"><span>Captain</span><strong class="js-cap"></strong></div>' +
+                    '<div class="team-meta-item"><span>Creator</span><strong class="js-cre"></strong></div>' +
+                    '<div class="team-meta-item"><span>Created</span><strong>' + today + '</strong></div>' +
+                    '<div class="team-meta-item"><span>Updated</span><strong>' + today + '</strong></div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="team-card-actions">' +
+                    '<button type="button" class="btn btn-outline btn-pill btn-md js-edit-team">Edit</button>' +
+                    '<button type="button" class="btn btn-glass btn-pill btn-md js-delete-team" style="color: var(--destructive);">Delete</button>' +
+                    '</div>';
+
+                article.querySelector(".team-name").textContent = team.name;
+                article.querySelector(".chip").textContent = team.game_type;
+                var codeBtn = article.querySelector(".team-code-pill");
+                codeBtn.setAttribute("data-copy-code", team.team_code || "");
+                codeBtn.querySelector("span").textContent = "#" + (team.team_code || "");
+                article.querySelector(".js-cap").textContent = team.captain || "—";
+                article.querySelector(".js-cre").textContent = team.creator || "—";
+                return article;
+            }
+
+            // Copy invite code or handle Edit / Delete clicks
+            grid.addEventListener("click", async function (e) {
+                var copyBtn = e.target.closest("[data-copy-code]");
+                if (copyBtn) {
+                    var code = copyBtn.getAttribute("data-copy-code");
+                    if (code && navigator.clipboard) {
+                        navigator.clipboard.writeText(code).catch(function () { });
+                    }
+                    showToast("Invite Code", "Code #" + code + " copied.", "success");
+                    return;
+                }
+
+                var card = e.target.closest(".team-card");
+                if (!card) return;
+
+                if (e.target.closest(".js-edit-team")) {
+                    openEditModal(card);
+                    return;
+                }
+
+                if (e.target.closest(".js-delete-team")) {
+                    var teamId = card.getAttribute("data-team-id");
+                    var teamName = card.getAttribute("data-team-name") || "this team";
+                    var confirmed = await openConfirm('Delete "' + teamName + '"? This action cannot be undone.');
+                    if (!confirmed) return;
+
+                    try {
+                        var res = await fetch("/api/u/team/delete", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": getCookie("csrftoken")
+                            },
+                            credentials: "include",
+                            body: JSON.stringify({ id: teamId })
+                        });
+                        var data = await res.json().catch(function () { return {}; });
+                        if (res.ok) {
+                            card.remove();
+                            syncCount();
+                            var okMsg = data.message || "Team deleted successfully.";
+                            setStatus(okMsg, "success");
+                            showToast("Team Deleted", okMsg, "success");
+                        } else {
+                            var errMsg = data.error || "Could not delete team.";
+                            setStatus(errMsg, "error");
+                            showToast("Delete Error", errMsg, "error");
+                        }
+                    } catch (err) {
+                        setStatus("Network error while deleting team.", "error");
+                        showToast("Connection Error", "Network error while deleting team.", "error");
+                    }
+                }
+            });
+
+            // Create Team Submit
+            var createForm = document.getElementById("create-team-form");
+            var createBtn = document.getElementById("create-team-btn");
+            var createSpinner = document.getElementById("create-spinner");
+            var createBtnText = document.getElementById("create-btn-text");
+
+            createForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                setStatus("", "");
+
+                var nameVal = document.getElementById("team-name").value.trim();
+                var gameVal = document.getElementById("team-game-type").value;
+                if (!nameVal) return;
+
+                createBtn.disabled = true;
+                createSpinner.classList.remove("hidden");
+                createBtnText.textContent = "Creating...";
+                createBtn.classList.remove("btn-pulse-anim");
+                void createBtn.offsetWidth;
+                createBtn.classList.add("btn-pulse-anim");
+
+                try {
+                    var res = await fetch("/api/u/team/create", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCookie("csrftoken")
+                        },
+                        credentials: "include",
+                        body: JSON.stringify({ name: nameVal, game_type: gameVal })
+                    });
+
+                    var data = await res.json().catch(function () { return {}; });
+                    if (res.ok && data.team) {
+                        var newCard = buildTeamCard(data.team);
+                        grid.prepend(newCard);
+                        syncCount();
+                        createForm.reset();
+                        var okMsg = data.message || "Team created successfully.";
+                        setStatus(okMsg, "success");
+                        showToast("Team Created", okMsg, "success");
+                    } else {
+                        var errMsg = data.error || "Failed to create team.";
+                        setStatus(errMsg, "error");
+                        showToast("Create Error", errMsg, "error");
+                    }
+                } catch (err) {
+                    setStatus("Network error while creating team.", "error");
+                    showToast("Connection Error", "Network error while creating team.", "error");
+                }
+
+                createBtn.disabled = false;
+                createSpinner.classList.add("hidden");
+                createBtnText.textContent = "Create Team";
+            });
+
+            // Update Team Submit
+            editForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                var idVal = editTeamIdInput.value;
+                var nameVal = editTeamNameInput.value.trim();
+                var gameVal = editTeamGameSelect.value;
+
+                saveEditBtn.disabled = true;
+                saveEditSpinner.classList.remove("hidden");
+                saveEditText.textContent = "Saving...";
+
+                try {
+                    var res = await fetch("/api/u/team/update", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCookie("csrftoken")
+                        },
+                        credentials: "include",
+                        body: JSON.stringify({ id: idVal, name: nameVal, game_type: gameVal })
+                    });
+
+                    var data = await res.json().catch(function () { return {}; });
+                    if (res.ok && data.team) {
+                        var card = grid.querySelector('[data-team-id="' + idVal + '"]');
+                        if (card) {
+                            card.setAttribute("data-team-name", data.team.name);
+                            card.setAttribute("data-team-game", data.team.game_type);
+                            card.querySelector(".team-name").textContent = data.team.name;
+                            card.querySelector(".chip").textContent = data.team.game_type;
+                            card.querySelector(".team-icon-box").textContent = (data.team.name || "TM").slice(0, 2).toUpperCase();
+                        }
+                        closeEditModal();
+                        var okMsg = data.message || "Team updated successfully.";
+                        setStatus(okMsg, "success");
+                        showToast("Team Updated", okMsg, "success");
+                    } else {
+                        var errMsg = data.error || "Failed to update team.";
+                        setStatus(errMsg, "error");
+                        showToast("Update Error", errMsg, "error");
+                    }
+                } catch (err) {
+                    setStatus("Network error while updating team.", "error");
+                    showToast("Connection Error", "Network error while updating team.", "error");
+                }
+
+                saveEditBtn.disabled = false;
+                saveEditSpinner.classList.add("hidden");
+                saveEditText.textContent = "Save Changes";
+            });
+        })();
+    </script>
+</body>
+
+</html>

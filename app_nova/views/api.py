@@ -6,7 +6,9 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
+from app_nova.models import Team
 from django.db import transaction
+from app_nova.conf import GAME_CHOICES, GAME_LABELS
 
 # -------------------------------------------
 from _logger import get_logger
@@ -15,6 +17,9 @@ log = get_logger(__name__)
 # -------------------------------------------
 
 
+# -------------------------------------------------------
+# Profile
+# -------------------------------------------------------
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
 
 
@@ -146,3 +151,154 @@ def reset_profile(request):
     user_profile.save()
 
     return JsonResponse({'message': 'Profile reset was completed successfully'}, status=200)
+
+
+# -------------------------------------------------------
+# Team
+# -------------------------------------------------------
+# -C a team, only for self
+@require_http_methods(["POST"])
+@login_required(login_url='/login/')
+def create_team(request):
+    user = request.user
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        log.error(f"create_team:: Invalid JSON data received from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Invalid JSON data."}, status=400)
+
+    team_name = data.get("name", "").strip()
+    game_type = data.get("game_type", "").strip()
+
+    if not any([team_name, game_type]):
+        log.error(f"create_team:: Missing required fields in request from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Missing required fields."}, status=400)
+
+    if game_type not in GAME_LABELS:
+        return JsonResponse(
+            {'error': f"Invalid game. Choose one of: {', '.join(GAME_LABELS)}"},
+            status=400,
+        )
+
+    captain = user
+    creator = user
+
+    try:
+        with transaction.atomic():
+            team = Team.objects.create(
+                name=team_name,
+                game_type=game_type,
+                captain=captain,
+                creator=creator,
+            )
+    except Exception as e:
+        log.error(f"create_team:: Failed to create team for user {user.username} (ID: {user.pk}). Error: {str(e)}")
+        return JsonResponse({"error": "Failed to create team."}, status=500)
+
+    return JsonResponse(
+        {
+            "message": "Team created successfully.",
+            "team": {
+                "id": team.pk,
+                "name": team.name,
+                "game_type": team.game_type,
+                "team_code": team.team_code,
+                "captain": team.captain.username if team.captain else None,
+                "creator": team.creator.username if team.creator else None,
+            },
+        },
+        status=201,
+    )
+
+
+# -U a team, only for self
+@require_http_methods(["POST"])
+@login_required(login_url='/login/')
+def update_team(request):
+    user = request.user
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        log.error(f"update_team:: Invalid JSON data received from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Invalid JSON data."}, status=400)
+
+    team_id = data.get("id", "").strip()
+    team_name = data.get("name", "").strip()
+    game_type = data.get("game_type", "").strip()
+    if not any([team_id, team_name, game_type]):
+        log.error(f"update_team:: Missing required fields in request from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Missing required fields."}, status=400)
+
+    if game_type not in GAME_LABELS:
+        return JsonResponse(
+            {'error': f"Invalid game. Choose one of: {', '.join(GAME_LABELS)}"},
+            status=400,
+        )
+
+    try:
+        team = Team.objects.get(pk=team_id)
+    except Team.DoesNotExist:
+        return JsonResponse(
+            {'error': f"Team with ID {team_id} not found."}, status=404
+        )
+
+    if team.captain != user and team.creator != user:
+        return JsonResponse(
+            {'error': "You cannot modify this team! You are not the captain or creator of this team."}, status=403
+        )
+
+    if team_name:
+        team.name = team_name
+    if game_type:
+        team.game_type = game_type
+
+    team.save()
+    return JsonResponse(
+        {
+            "message": "Team updated successfully.",
+            "team": {
+                "id": team.pk,
+                "name": team.name,
+                "game_type": team.game_type,
+                "team_code": team.team_code,
+                "captain": team.captain.username if team.captain else None,
+                "creator": team.creator.username if team.creator else None,
+            },
+        },
+        status=200,
+    )
+
+
+# -D a teams, only self
+@require_http_methods(["POST"])
+@login_required(login_url='/login/')
+def delete_team(request):
+    user = request.user
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        log.error(f"delete_team:: Invalid JSON data received from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Invalid JSON data."}, status=400)
+
+    team_id = data.get("id", "").strip()
+    if not team_id:
+        log.error(f"delete_team:: Missing required field in request from user {user.username} (ID: {user.pk})")
+        return JsonResponse({"error": "Missing required field."}, status=400)
+
+    try:
+        team = Team.objects.get(pk=team_id)
+    except Team.DoesNotExist:
+        return JsonResponse(
+            {'error': f"Team with ID {team_id} not found."}, status=404
+        )
+    if team.captain != user and team.creator != user:
+        return JsonResponse(
+            {'error': "Ypu cannot delete this team! You are not the captain or creator of this team."}, status=403
+        )
+    team.delete()
+    return JsonResponse(
+        {
+            "message": "Team deleted successfully.",
+        },
+        status=200,
+    )
